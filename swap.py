@@ -783,6 +783,9 @@ def main(argv):
         # shape, replaced by a picture from the same folder that fits (artguard.py)
         import artguard
         artguard.check_all()
+    elif argv[0] == 'record' and len(argv) >= 2:      # 0.3.129: the Channels page's Record button (skin 0.56.57)
+        from resources.lib import livetv
+        livetv.record(argv[1], ','.join(argv[2:]))
     elif argv[0] == 'trailer' and len(argv) >= 2:
         import trailer
         trailer.main(argv[1], argv[2] if len(argv) > 2 else '')
@@ -996,6 +999,9 @@ def main(argv):
     elif argv[0] == 'kbset' and len(argv) >= 2:        # 0.3.120: a suggestion of the Fused Glass style keyboard
         from resources.lib import round3
         round3.kbset(argv[1])
+    elif argv[0] == 'setaudio' and len(argv) >= 2:     # 0.3.129: an audio card in the Fusion OSD audio settings
+        from resources.lib import round3
+        round3.setaudio(argv[1])
     elif argv[0] == 'setsub' and len(argv) >= 2:       # 0.3.118: a subtitle card in the OSD subtitle panel
         from resources.lib import round3
         round3.setsub(argv[1])

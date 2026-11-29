@@ -180,3 +180,40 @@ def delete_rule():
                 rpc('PVR.DeleteTimer', {'timerid': t.get('timerid')})
                 w.setProperty('aeon.tr.stamp', str(time.time()))
             return
+
+
+def find_channel(number, name):
+    """the Kodi channel id of a channel by its number label ("12" or "12.1") and name, TV first, then radio"""
+    number = (number or '').strip()
+    name = (name or '').strip().lower()
+    by_name = None
+    for group in ('alltv', 'allradio'):
+        chans = rpc('PVR.GetChannels', {'channelgroupid': group, 'properties': ['channelnumber', 'subchannelnumber']}).get('channels') or []
+        for c in chans:
+            num = str(c.get('channelnumber', ''))
+            if c.get('subchannelnumber'):
+                num += '.%s' % c['subchannelnumber']
+            label = (c.get('label') or '').strip().lower()
+            if number and num == number and (not name or label == name):
+                return c.get('channelid')
+            if name and label == name and by_name is None:
+                by_name = c.get('channelid')
+    return by_name
+
+
+def record(number, name):
+    """0.3.129 (skin 0.56.57): the Record button on the Channels page. Kodi's Channels window has no handler for the
+    Record action (only the Guide and Search have one); it fell through to "record the playing channel". This records the
+    FOCUSED channel the way its context menu's Record does (PVR.Record, toggle: a second press stops it). The PVR
+    add-on has to support timers; Kodi shows its own toast when the recording starts."""
+    cid = find_channel(number, name)
+    if cid is None:
+        xbmc.log('[script.aeon.helper] record: no channel %r / %r' % (number, name), xbmc.LOGWARNING)
+        return False
+    reply = json.loads(xbmc.executeJSONRPC(json.dumps({'jsonrpc': '2.0', 'id': 1, 'method': 'PVR.Record',
+                                                       'params': {'record': 'toggle', 'channel': cid}})))
+    if 'error' in reply:
+        xbmc.log('[script.aeon.helper] record: channel %s: %s' % (cid, reply['error']), xbmc.LOGWARNING)
+        xbmcgui.Dialog().notification(name or number, reply['error'].get('message', ''), xbmcgui.NOTIFICATION_WARNING, 4000)
+        return False
+    return True

@@ -5,6 +5,7 @@ Published on Home for the skin; the skin draws positions with ranges controls (<
   aeon.cp.white / aeon.cp.dark / aeon.cp.ok   colour picker: contrast of the colour in focus on white and on the
                                               style's dark ground ("2.0:1"), ok = 1 when the dark one reaches 4.5:1
   aeon.off.ranges / aeon.off.val              OSD audio / subtitle panel: the offset's place on a +-0.5 s ruler
+  aeon.strm.aud / aeon.strm.sub               OSD audio / subtitle panel: the stream indexes in use (card ring; the row is moved there)
   aeon.alb.ranges / aeon.alb.first / .id      Music information (album): one range per track, a gap between them;
                                               the first track alone (drawn in the accent)
   aeon.intm.ranges / aeon.intm.time / .path   Video information: the intermission's mark on the watched bar, from
@@ -14,6 +15,7 @@ Picture info's strip of the folder: plugin ?info=picstrip&path=<picture> (plugin
 import json
 import os
 import re
+import threading
 import xml.etree.ElementTree as ET
 
 import xbmc
@@ -151,12 +153,23 @@ class Facts(object):
                 self.put('aeon.cp.dark', '%.1f:1' % got[1])
                 self.put('aeon.cp.ok', '1' if got[1] >= 4.5 else '')
         # OSD offset ruler
+        tab = ''
         if cond('Window.IsActive(osdaudiosettings)'):
-            v = seconds(xbmc.getInfoLabel('Player.AudioDelay'))
+            v, tab = seconds(xbmc.getInfoLabel('Player.AudioDelay')), 'audio'
         elif cond('Window.IsActive(osdsubtitlesettings)'):
-            v = seconds(xbmc.getInfoLabel('Player.SubtitleDelay'))
+            v, tab = seconds(xbmc.getInfoLabel('Player.SubtitleDelay')), 'subtitles'
         else:
             v = None
+        if v is not None:
+            from resources.lib import round3        # 0.3.129: the card rows ring + open on the stream in use
+            aud, sub = round3.stream_now()
+            self.put('aeon.strm.aud', aud)
+            self.put('aeon.strm.sub', sub)
+            want = sub if tab == 'subtitles' else aud
+            if (self.last.get('strm.tab') != tab or self.last.get('strm.want') != want) and want.isdigit():
+                threading.Thread(target=round3.row_to, args=(9310 if tab == 'subtitles' else 9311, want)).start()
+            self.last['strm.want'] = want
+        self.last['strm.tab'] = tab if v is not None else ''
         if v is not None:
             self.put('aeon.off.ranges', offset_ranges(v))
             self.put('aeon.off.val', '%+.3f s' % v)

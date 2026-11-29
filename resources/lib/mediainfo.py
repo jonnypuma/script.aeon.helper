@@ -304,4 +304,7 @@ def props(info, language=lambda code: code):
         'subs.langs': ', '.join(langs),
         'sdh': 'SDH' if any(s.get('sdh') for s in subs) else '',
         'chapters': str(info['chapters']) if info.get('chapters') else '',
+        # 0.3.130: the Frame rate / Bit depth chips
+        'fps': ('%g fps' % round(info['fps'], 3)) if info.get('fps') else '',
+        'bitdepth': ('%d-bit' % info['bitdepth']) if info.get('bitdepth') else '',
     }

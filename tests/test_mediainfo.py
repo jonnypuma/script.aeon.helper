@@ -163,6 +163,9 @@ class TestMediaInfo(unittest.TestCase):
         self.assertEqual(p['chapters'], '32')
         self.assertEqual(p['bitrate'], '57.8 Mb/s')
         self.assertEqual(p['size'], '50.5 GB')
+        # 0.3.130: the Frame rate / Bit depth chips (empty when the sidecar has no value)
+        self.assertEqual(p['fps'], '23.976 fps')
+        self.assertEqual(p['bitdepth'], '10-bit')
 
     def test_bad(self):
         self.assertIsNone(mi.parse('cmm', ''))

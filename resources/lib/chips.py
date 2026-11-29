@@ -13,7 +13,9 @@ CHIPS = [('res', 32647, 'aeon.hide.res', True), ('aspect', 32648, 'aeon.hide.asp
          ('edition', 32667, 'aeon.chip.edition', False), ('container', 32654, 'aeon.chip.container', False),
          ('bitrate', 32655, 'aeon.chip.bitrate', False), ('size', 32656, 'aeon.chip.size', False),
          ('subs', 32657, 'aeon.chip.subs', False), ('chapters', 32658, 'aeon.chip.chapters', False),
-         ('commentary', 32659, 'aeon.chip.commentary', False), ('3d', 32660, 'aeon.chip.3d', False)]
+         ('commentary', 32659, 'aeon.chip.commentary', False), ('3d', 32660, 'aeon.chip.3d', False),
+         # 0.3.130 (skin 0.56.59): the sidecar's frame rate and bit depth
+         ('fps', 32822, 'aeon.chip.fps', False), ('bitdepth', 32823, 'aeon.chip.bitdepth', False)]
 
 
 def shown(has_setting):

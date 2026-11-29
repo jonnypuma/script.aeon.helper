@@ -3,6 +3,24 @@
 The helper is released together with the skin. Each version below names the skin version it came with. The skin's
 `CHANGELOG.md` tells the whole story of each feature. Versions not listed here have no note of their own there.
 
+## 0.3.130
+
+- Media info sidecar: `aeon.mi.fps` ("23.976 fps") and `aeon.mi.bitdepth` ("10-bit"), and two new rows in the
+  Media info chips picker, Frame rate and Bit depth (off by default; skin 0.56.59).
+
+## 0.3.129
+
+- `RunScript(script.aeon.helper,record,<number>,<name>)`: toggles recording on that Live TV channel (PVR.Record, the
+  context menu's path) for the skin's Record button on the Channels page; Kodi's Channels window ignores the Record
+  action. Skin 0.56.57.
+- `RunScript(script.aeon.helper,setaudio,<index>)`: plays that audio stream (the Fusion OSD audio cards); the
+  `?info=audiostreams` cards carry their stream index.
+- Fusion OSD audio / subtitle tabs: while one is open the helper publishes `aeon.strm.aud` / `aeon.strm.sub` (the
+  stream indexes in use; the cards ring the match) and, when the tab opens or the stream changes, steps the card row
+  to that stream with `Control.Move` (read over JSON-RPC, only while that dialog is on top); the focus stays where it
+  is. Kodi keeps the row when the dialog opens again without asking the plugin, so the plugin's own mark could not
+  do this. setsub / setaudio publish the new index at once.
+
 ## 0.3.128
 
 - Fusion TV guide: the current time pill above the yellow now dot. While the guide is open the helper publishes the

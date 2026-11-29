@@ -1174,7 +1174,7 @@ class MediaInfoSidecar(object):
     tinyMediaManager's <name>-mediainfo.xml) is read once in a thread and remembered; aeon.mi.<key> holds what it says
     and aeon.mi.path the file it belongs to (the skin shows the values only while that is ListItem.FileNameAndPath)."""
     KEYS = ('from', 'source', 'format', 'vsource', 'vcodec', 'edition', 'res', 'hdr', '3d', 'video', 'container', 'size', 'bitrate', 'audio', 'audio.count',
-            'audio.list', 'commentary', 'subs.count', 'subs.langs', 'sdh', 'chapters')
+            'audio.list', 'commentary', 'subs.count', 'subs.langs', 'sdh', 'chapters', 'fps', 'bitdepth')
     TYPES = ('movie', 'episode', 'musicvideo')
 
     def __init__(self):

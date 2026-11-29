@@ -14,6 +14,7 @@ Script: RunScript(script.aeon.helper,setsub,<index>|off)."""
 import json
 import os
 import re
+import time
 
 import xbmc
 import xbmcgui
@@ -231,14 +232,80 @@ def audiostreams():
         code = a.get('language') or ''
         name = xbmc.convertLanguage(code, xbmc.ENGLISH_NAME) or code or '?'
         c = (a.get('codec') or '').lower()
-        codec = {'truehd': 'TrueHD', 'eac3': 'E-AC3', 'dtshd_ma': 'DTS-HD MA', 'dtshd_hra': 'DTS-HD HRA', 'opus': 'Opus'}.get(c, c.upper())
+        codec = {'truehd': 'TrueHD', 'truehd_atmos': 'TrueHD Atmos', 'eac3': 'E-AC3', 'eac3_ddp_atmos': 'E-AC3 Atmos', 'ac3': 'AC3',
+                 'dtshd_ma': 'DTS-HD MA', 'dtshd_ma_x': 'DTS:X', 'dtshd_ma_x_imax': 'DTS:X IMAX', 'dtshd_hra': 'DTS-HD HRA',
+                 'dca': 'DTS', 'opus': 'Opus', 'flac': 'FLAC', 'aac': 'AAC', 'mp3': 'MP3', 'pcm_s16le': 'PCM', 'pcm_s24le': 'PCM'
+                 }.get(c, c.replace('_', ' ').upper())
         detail = '  ·  '.join(x for x in (codec, chans.get(a.get('channels'), str(a.get('channels') or '')), a.get('name') or '') if x)
         item = xbmcgui.ListItem(label=name, label2=detail, offscreen=True)
         item.setProperty('code', xbmc.convertLanguage(code, xbmc.ISO_639_2) or code)
         if a.get('index') == cur:
             item.setProperty('aeon.current', '1')
+        item.setProperty('index', str(a.get('index')))      # 0.3.129: the Fusion OSD audio cards switch to it (setaudio)
         out.append(('plugin://script.aeon.helper/?info=noop', item, False))
     return out
+
+
+def stream_now():
+    """0.3.129: (audio index, subtitle index or 'off') of the playing video as strings, ('', '') when none plays"""
+    players = rpc('Player.GetActivePlayers', {})
+    vid = [p for p in (players if isinstance(players, list) else []) if p.get('type') == 'video']
+    if not vid:
+        return '', ''
+    p = rpc('Player.GetProperties', {'playerid': vid[0]['playerid'], 'properties': ['currentaudiostream', 'currentsubtitle', 'subtitleenabled']})
+    aud = (p.get('currentaudiostream') or {}).get('index')
+    sub = (p.get('currentsubtitle') or {}).get('index') if p.get('subtitleenabled') else 'off'
+    return ('' if aud is None else str(aud)), ('' if sub is None else str(sub))
+
+
+def put_streams():
+    """aeon.strm.aud / aeon.strm.sub: the Fusion OSD cards ring the one whose index property matches"""
+    aud, sub = stream_now()
+    w = xbmcgui.Window(10000)
+    w.setProperty('aeon.strm.aud', aud)
+    w.setProperty('aeon.strm.sub', sub)
+    return aud, sub
+
+
+def row_to(control, index, wait=4.0, settle=0.6):
+    """0.3.129 (skin 0.56.57): a card row in the Fusion OSD settings opens on the stream in use: find the card whose
+    index property is `index` and step the row's selection there (Control.Move is relative; the focus stays put).
+    Kodi does not run the plugin again when the dialog opens (it keeps the row and its place), so this runs from the
+    service when a tab opens or the stream changes. Everything is read over JSON-RPC (guiread); only while that
+    settings dialog is the top one (a yes / no dialog left open would take the step). The row is watched until it
+    has stayed on the card for `settle` seconds (a reload puts it back on the first card)."""
+    top = 'Window.IsDialogTopmost(osdsubtitlesettings) | Window.IsDialogTopmost(osdaudiosettings)'
+    c = 'Container(%d).' % control
+    t = time.time()
+    good = None
+    while time.time() - t < wait:
+        if xbmc.getCondVisibility(top):
+            got = rpc('XBMC.GetInfoLabels', {'labels': [c + 'CurrentItem', c + 'NumItems']})
+            cur, num = got.get(c + 'CurrentItem', ''), got.get(c + 'NumItems', '')
+            if cur.isdigit() and num.isdigit() and int(num):
+                names = [c + 'ListItemAbsolute(%d).Property(index)' % i for i in range(int(num))]
+                got = rpc('XBMC.GetInfoLabels', {'labels': names})
+                where = [i for i, n in enumerate(names) if got.get(n) == index]
+                if not where:
+                    return
+                if int(cur) == where[0] + 1:
+                    good = good or time.time()
+                    if time.time() - good >= settle:
+                        return
+                else:
+                    good = None
+                    xbmc.executebuiltin('Control.Move(%d,%d)' % (control, where[0] + 1 - int(cur)))
+        xbmc.sleep(100)
+
+
+def setaudio(arg):
+    """0.3.129 (skin 0.56.57): an audio card in the Fusion OSD audio settings: play that audio stream"""
+    players = rpc('Player.GetActivePlayers', {})
+    vid = [p for p in (players if isinstance(players, list) else []) if p.get('type') == 'video']
+    if vid and arg.isdigit():
+        rpc('Player.SetAudioStream', {'playerid': vid[0]['playerid'], 'stream': int(arg)})
+        xbmc.sleep(300)
+        put_streams()
 
 
 def setsub(arg):
@@ -250,3 +317,5 @@ def setsub(arg):
         rpc('Player.SetSubtitle', {'playerid': vid[0]['playerid'], 'subtitle': 'off'})
     elif arg.isdigit():
         rpc('Player.SetSubtitle', {'playerid': vid[0]['playerid'], 'subtitle': int(arg), 'enable': True})
+    xbmc.sleep(300)
+    put_streams()

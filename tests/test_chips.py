@@ -11,7 +11,7 @@ class Chips(unittest.TestCase):
     def test_defaults(self):
         on = chips.shown(lambda flag: False)
         self.assertEqual([chips.CHIPS[i][0] for i in on], ['res', 'aspect', 'hdr', 'dvp', 'audio', 'channels', 'source'])
-        self.assertEqual(chips.summary(on), '7 / 17')
+        self.assertEqual(chips.summary(on), '7 / 19')
 
     def test_switches(self):
         flags = {'aeon.hide.hdr', 'aeon.chip.subs'}
