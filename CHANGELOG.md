@@ -3,6 +3,12 @@
 The helper is released together with the skin. Each version below names the skin version it came with. The skin's
 `CHANGELOG.md` tells the whole story of each feature. Versions not listed here have no note of their own there.
 
+## 0.3.131
+
+- Choose art: while the art-type list is open the helper also keeps `aeon.arttypeid` (Kodi's type: poster, fanart,
+  clearlogo, ...), `aeon.artnow` (the type's saved picture) and `aeon.artfanart` (the title's fanart) for the skin's
+  new picker (skin 0.56.60).
+
 ## 0.3.130
 
 - Media info sidecar: `aeon.mi.fps` ("23.976 fps") and `aeon.mi.bitdepth` ("10-bit"), and two new rows in the

@@ -1035,11 +1035,32 @@ class ArtTypeWatch(object):
         monitor = xbmc.Monitor()
         while xbmc.getCondVisibility(self.OPEN):
             label = xbmc.getInfoLabel('Container(6).ListItem.Label')
+            kind = xbmc.getInfoLabel('Container(6).ListItem.Property(type)')
             # only items of the art-type list carry a type; an emptied list (the dialog closing) changes nothing
-            if label and xbmc.getInfoLabel('Container(6).ListItem.Property(type)') and home.getProperty('aeon.arttype') != label:
+            if label and kind and home.getProperty('aeon.arttype') != label:
                 home.setProperty('aeon.arttype', label)
+                # skin 0.56.60 art picker: the type's shape, its saved picture (Now), the title's fanart (the ground
+                # for clear logos); every type item carries the saved picture as its thumb
+                home.setProperty('aeon.arttypeid', kind)
+                home.setProperty('aeon.artnow', xbmc.getInfoLabel('Container(6).ListItem.Art(thumb)'))
+                if not home.getProperty('aeon.artfanart'):
+                    home.setProperty('aeon.artfanart', self.fanart())
             if monitor.waitForAbort(0.05):
                 return
+
+    @staticmethod
+    def fanart():
+        """the title's fanart: the fanart item of the type list (its thumb), else the info page's own"""
+        try:
+            n = int(xbmc.getInfoLabel('Container(6).NumItems') or 0)
+        except ValueError:
+            n = 0
+        for i in range(min(n, 40)):
+            if xbmc.getInfoLabel('Container(6).ListItemAbsolute(%d).Property(type)' % i) == 'fanart':
+                art = xbmc.getInfoLabel('Container(6).ListItemAbsolute(%d).Art(thumb)' % i)
+                if art:
+                    return art
+        return ''
 
 
 class MemoryTrim(object):
