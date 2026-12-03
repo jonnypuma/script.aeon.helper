@@ -1037,12 +1037,14 @@ class ArtTypeWatch(object):
             label = xbmc.getInfoLabel('Container(6).ListItem.Label')
             kind = xbmc.getInfoLabel('Container(6).ListItem.Property(type)')
             # only items of the art-type list carry a type; an emptied list (the dialog closing) changes nothing
-            if label and kind and home.getProperty('aeon.arttype') != label:
+            # 0.3.132: also when the saved picture changed (the list comes back after a pick of the same type)
+            thumb = xbmc.getInfoLabel('Container(6).ListItem.Art(thumb)') if label and kind else ''
+            if label and kind and (home.getProperty('aeon.arttype') != label or home.getProperty('aeon.artnow') != thumb):
                 home.setProperty('aeon.arttype', label)
                 # skin 0.56.60 art picker: the type's shape, its saved picture (Now), the title's fanart (the ground
                 # for clear logos); every type item carries the saved picture as its thumb
                 home.setProperty('aeon.arttypeid', kind)
-                home.setProperty('aeon.artnow', xbmc.getInfoLabel('Container(6).ListItem.Art(thumb)'))
+                home.setProperty('aeon.artnow', thumb)
                 if not home.getProperty('aeon.artfanart'):
                     home.setProperty('aeon.artfanart', self.fanart())
             if monitor.waitForAbort(0.05):

@@ -3,6 +3,11 @@
 The helper is released together with the skin. Each version below names the skin version it came with. The skin's
 `CHANGELOG.md` tells the whole story of each feature. Versions not listed here have no note of their own there.
 
+## 0.3.132
+
+- Choose art: `aeon.artnow` is refreshed when the type's saved picture changes, so after a pick the picker's Now frame
+  shows the new picture even when the same type is chosen again (skin 0.56.61).
+
 ## 0.3.131
 
 - Choose art: while the art-type list is open the helper also keeps `aeon.arttypeid` (Kodi's type: poster, fanart,
