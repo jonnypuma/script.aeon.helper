@@ -680,6 +680,29 @@ def np_artist():
         xbmc.executebuiltin('ActivateWindow(Music,musicdb://artists/,return)')
 
 
+def np_album():
+    """the strip's Now playing panel, round 2 (skin 0.57.0) > Album: the playing song's album in the music library, else
+    the albums list"""
+    import json
+    import xbmc
+
+    def rpc(method, params=None):
+        request = {'jsonrpc': '2.0', 'id': 1, 'method': method}
+        if params is not None:
+            request['params'] = params
+        return json.loads(xbmc.executeJSONRPC(json.dumps(request))).get('result') or {}
+
+    players = [p for p in (rpc('Player.GetActivePlayers') or []) if p.get('type') == 'audio']
+    album = 0
+    if players:
+        item = rpc('Player.GetItem', {'playerid': players[0]['playerid'], 'properties': ['albumid']}).get('item') or {}
+        album = int(item.get('albumid') or 0)
+    if album > 0:
+        xbmc.executebuiltin('ActivateWindow(Music,musicdb://albums/%d/,return)' % album)
+    else:
+        xbmc.executebuiltin('ActivateWindow(Music,musicdb://albums/,return)')
+
+
 def main(argv):
     if not argv:
         return
@@ -774,6 +797,8 @@ def main(argv):
         xbmc.executebuiltin('UpdateLocalAddons')
     elif argv[0] == 'npartist':
         np_artist()
+    elif argv[0] == 'npalbum':
+        np_album()
     elif argv[0] == 'settings' and len(argv) >= 2:
         # Skin settings > System > Export / Import skin settings (skin 0.56.42)
         import settingsio

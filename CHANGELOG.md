@@ -3,6 +3,14 @@
 The helper is released together with the skin. Each version below names the skin version it came with. The skin's
 `CHANGELOG.md` tells the whole story of each feature. Versions not listed here have no note of their own there.
 
+## 0.3.133
+
+- Pictures > Showcase (skin 0.57.0, `picshow.py`): the letters the folder has, the focused folder's line ("3 folders
+  · 9 photos · 3 – 4 Oct 2026") and count, the scroll bar's place, and each folder card's newest photo in eight slots
+  matched by path (Kodi 22 gives picture folders a collage). Folders are read with JSON-RPC on short-lived threads.
+- Blurred backdrops (`blurcache.py`) also for the Showcase in Fused Glass and the Mosaic folder view.
+- `RunScript(script.aeon.helper,npalbum)`: the playing song's album in the music library (the music overlay's Album).
+
 ## 0.3.132
 
 - Choose art: `aeon.artnow` is refreshed when the type's saved picture changes, so after a pick the picker's Now frame

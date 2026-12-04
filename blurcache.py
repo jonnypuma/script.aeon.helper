@@ -15,7 +15,9 @@ import xbmcvfs
 from resources.lib import blur
 
 FOLDER = 'special://profile/addon_data/script.aeon.helper/blur/'
-ACTIVE = 'Skin.HasSetting(aeon.fglass) + [Window.IsActive(videos) | Window.IsActive(music) | Window.IsActive(1168)]'   # 1168: Planner (0.3.74)
+ACTIVE = ('[Skin.HasSetting(aeon.fglass) + [Window.IsActive(videos) | Window.IsActive(music) | Window.IsActive(1168)]] | '   # 1168: Planner (0.3.74)
+          # 0.3.133 (skin 0.57.0): Pictures > Showcase in Fused Glass, the Mosaic folder view in every theme
+          '[Window.IsActive(pictures) + [[Skin.HasSetting(aeon.fglass) + Control.IsVisible(540)] | Control.IsVisible(543)]]')
 KEEP = 300
 _busy = set()
 _failed = set()

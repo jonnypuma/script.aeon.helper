@@ -28,6 +28,7 @@ import epcomb
 import focusart
 import setrow
 import guiread
+import picshow                      # 0.3.133: Pictures > Showcase (skin 0.57.0)
 import videocache
 from resources.lib import backdrops, boxart, cinema, dvprofile, mediainfo, multiep, planner
 from resources.lib import round3          # 0.3.118: round-3 Fused Glass style windows
@@ -1580,6 +1581,7 @@ def run():
     studios = {}
     memory = MemoryTrim()
     art_types = ArtTypeWatch()
+    pic_show = picshow.PicShow()
     smooth_progress = smoothprog.SmoothProgress()   # Now playing: the fill glides (0.3.84)
     chapter_pictures = chapterwin.ChapterPictures()
     home_preload = HomePreload()
@@ -1653,6 +1655,7 @@ def run():
         publish_studios(studios)
         memory.tick()
         art_types.tick()
+        pic_show.tick()
         smooth_progress.tick()
         chapter_pictures.tick()
         home_preload.tick()
