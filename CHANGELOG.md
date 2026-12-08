@@ -3,6 +3,81 @@
 The helper is released together with the skin. Each version below names the skin version it came with. The skin's
 `CHANGELOG.md` tells the whole story of each feature. Versions not listed here have no note of their own there.
 
+## 0.3.142
+
+- Skin 0.57.7: the person page is ready much sooner for big careers (box, Samuel L. Jackson, 96 library titles:
+  ready in 2.6 s instead of 12.1 s, time line posters in 4.9 s instead of 28.0 s; Peter O'Toole ready in 1.3 s).
+  The time line row comes from what the page already read (the library titles' title, year, art and watch state,
+  kept in the person's file), with no library call per title, and its items carry a thumb, no file path and an
+  empty stream, so Kodi's own loader asks the library nothing more; the library is read in one call per kind and
+  without every title's cast; the role of a library title missing from the person's credits comes from one call
+  for all of them, or from the credit of a second copy of the same title; the person's TMDb id and details come
+  from TMDb Helper's cache when it has them (no add-on calls). The skin's lists read one property, `aeon.pp.src`
+  (`id=..&t=..`), set once the person's file is written and cleared while the next person loads (the lists then
+  read the empty folder `person/empty/`): before, every list was asked three times per page. Only the first
+  leader-line picture is written before the page shows, the others once the row and the decade axis are in
+  (`aeon.pp.sent.lib` / `.axis`), each about twice as quickly (grey + alpha PNG). A library title that has gone
+  from the library no longer leaves a gap in the row (with the leader lines one poster off from there): it joins
+  the other work.
+
+## 0.3.141
+
+- Skin 0.57.7: `?info=playercast` also lists the cast of a library TV show (`dbtype=tvshow`); the information page's
+  cast row of library titles comes from it. `RunScript(script.aeon.helper,person,pick)` opens the person page from
+  that row, without closing a Kodi search first.
+
+## 0.3.140
+
+- The person page (`person.py`, `resources/lib/persondata.py`, skin 0.57.6): `RunScript(script.aeon.helper,person,cast)`
+  closes Kodi's cast search, reads the cast member and the title over JSON-RPC, finds the TMDb person (the title's
+  cast first, then a search), calls TMDb Helper's details once and reads its ItemDetails.db (read only) for the
+  facts, pictures and every cast / crew credit; without that cache it pages through stars_in_movies /
+  stars_in_tvshows. Matches the library, writes `addon_data/script.aeon.helper/person/<id>.json` and one
+  leader-line picture per first-visible title (pure-Python PNG), sets `Window(Home).Property(aeon.pp.*)`.
+  `person,open,<movie|tvshow>,<dbid>` opens a title's information page, `person,bio` the biography,
+  `person,test,<name>[,movie|tv,<tmdb>]` builds without the page. The plugin's `info=person&part=lib|axis|wall|pics`
+  fills the page's lists. Known for weighs TMDb votes by billing and skips appearances as oneself and archive
+  footage. The time line spans the career (`persondata.timeline`, 84 columns, `until` = death + 3 years). Watch
+  state comes with the actor query; the video cache is skipped until the service has built it.
+
+## 0.3.139
+
+- Skin settings > Sounds (`sounds.py`, skin 0.57.5): `RunScript(script.aeon.helper,sounds,set|mode|vol|sync|reset)`
+  sets Kodi's lookandfeel.soundskin (one of the five resource.uisounds.aeonfuse sets or Kodi's own),
+  audiooutput.guisoundmode and audiooutput.guisoundvolume over JSON-RPC (a disabled set is enabled first) and keeps
+  the skin's mirror strings aeon.snd.set / .mode / .vol in step. The service syncs at start-up; the first time it
+  switches Kodi's default set to Glass. Reset this category puts Kodi's settings back too. `resources/lib/soundsets.py`
+  (no Kodi imports), tests in `tests/test_soundsets.py`.
+
+## 0.3.138
+
+- What's new card (`whatsnew.py`, skin 0.57.4): `RunScript(script.aeon.helper,whatsnew,check|show|full)`. check
+  compares the skin's version with Skin.String(aeon.news.seen), stores it and shows the notes since then (unless
+  aeon.news.off); show is the Skin settings row; full opens the changelog. The setup wizard's Finish stores the
+  version. `resources/lib/whatsnew.py` (no Kodi imports) reads addon.xml's news and turns CHANGELOG.md into text for
+  the viewer; tests in `tests/test_whatsnew.py`.
+- Changed-setting dots and Reset this category: which values count as the default is worked out from the skin itself
+  (`resources/lib/skincond.py`, no Kodi imports): Kodi's condition syntax is parsed and a value the skin writes counts
+  as the default when every condition and every label variable that reads the setting gives the same for it as for
+  an empty string (Memory hand-back: free; Minimum free RAM: 1024). Tests in `tests/test_skincond.py`.
+- Reset this category failed in Kodi with "No module named 'settingsfind'" (0.3.137): the row map imported its
+  neighbour by its bare name, which only the tests had on the path.
+
+## 0.3.137
+
+- Skin settings > Reset this category (`resetcat.py`, skin 0.57.3): `RunScript(script.aeon.helper,resetcat,<page>)`
+  lists the page's changed settings, asks, then resets them (Skin.Reset), works out aeon.chips.shown and the
+  chip / rating places summaries again, clears the stored remote-library password with its row, and reloads the skin
+  when a focus-accent setting changed. `resources/lib/settingsreset.py` (no Kodi imports) holds the row -> settings
+  map the skin generator also reads; tests in `tests/test_settingsreset.py`.
+
+## 0.3.136
+
+- Skin settings > Find a setting (`findsetting.py`, skin 0.57.2): the keyboard, then the rows whose name or help
+  text holds the typed words; OK opens that category with the row in focus. Rows come from the skin's own
+  SkinSettings.xml each time (`resources/lib/settingsfind.py`), so new rows are found at once; rows whose visible
+  conditions are false in the current look are left out; labels and conditions are expanded with guiread.
+
 ## 0.3.135
 
 - Choose art (`artpickshape.py`): while the art picker is open, the focused picture is measured (texture cache,

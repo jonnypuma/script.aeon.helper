@@ -1541,6 +1541,12 @@ def run():
             xbmc.executebuiltin(call)
     except Exception as error:
         xbmc.log('[script.aeon.helper] skin style: %s' % error, xbmc.LOGINFO)
+    try:                         # 0.3.139 (skin 0.57.5): Skin settings > Sounds reads Kodi's sound settings; Glass
+        import sounds            # the first time, when Kodi still has its own set
+        if xbmc.getSkinDir() == 'skin.aeon.fuse':
+            sounds.sync()
+    except Exception as error:
+        xbmc.log('[script.aeon.helper] sounds sync: %s' % error, xbmc.LOGINFO)
     # the library may still be opening at start-up
     if monitor.waitForAbort(10):
         return

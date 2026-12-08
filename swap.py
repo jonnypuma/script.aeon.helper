@@ -524,6 +524,8 @@ def finish_wizard():
     # the focus highlight (Fused Glass) takes its pictures when the skin loads
     reload_wanted = bool(home.getProperty('aeon.wiz.reload'))
     xbmc.executebuiltin('Skin.SetBool(aeon.wizard.done)')
+    import whatsnew                                  # 0.3.138: a fresh install has seen this version's card
+    whatsnew.mark_seen()
     xbmc.executebuiltin('Dialog.Close(1173)')
     monitor = xbmc.Monitor()
     for _ in range(40):
@@ -803,6 +805,21 @@ def main(argv):
         # Skin settings > System > Export / Import skin settings (skin 0.56.42)
         import settingsio
         settingsio.main(argv[1], ','.join(argv[2:]) or None)
+    elif argv[0] == 'findsetting':                 # 0.3.136: Skin settings > Find a setting
+        import findsetting
+        findsetting.run()
+    elif argv[0] == 'resetcat' and len(argv) >= 2:   # 0.3.137: Skin settings > Reset this category
+        import resetcat
+        resetcat.run(argv[1])
+    elif argv[0] == 'whatsnew':                    # 0.3.138: the What's new card (check / show / full)
+        import whatsnew
+        whatsnew.run(argv[1] if len(argv) > 1 else 'check')
+    elif argv[0] == 'sounds':                      # 0.3.139: Skin settings > Sounds (set / mode / vol / sync / apply)
+        import sounds
+        sounds.run(argv[1:])
+    elif argv[0] == 'person':                      # 0.3.140: the person page (cast OK on the information page)
+        import person
+        person.run(argv[1:])
     elif argv[0] == 'artcheck':
         # Skin settings > Motion, memory, reset > Check library art now: posters / banners / landscapes / fanart of the wrong
         # shape, replaced by a picture from the same folder that fits (artguard.py)

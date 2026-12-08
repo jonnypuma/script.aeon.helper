@@ -352,6 +352,106 @@ def online_list(name, kind, query, year, bare=False):
     return items
 
 
+def person_line(c, role_text, watched_text):
+    """'1962  ·  as T.E. Lawrence  ·  8% watched' under the focused poster of the person page."""
+    role = (c['role'] if c.get('crew') else role_text % c['role']) if c.get('role') else ''
+    bits = [str(c['year']) if c.get('year') else '', role,
+            watched_text % ('%d%%' % c['pct']) if c.get('pct') else '']
+    return '  ·  '.join(b for b in bits if b)
+
+
+def person_lib_item(c):
+    """A library title of the time line row from what person.py kept of it ('li', 0.3.142): no library call."""
+    li = c['li']
+    film = c['kind'] == 'movie'
+    item = xbmcgui.ListItem(label=li['title'] or c['title'], offscreen=True)
+    tag = item.getVideoInfoTag()
+    tag.setMediaType('movie' if film else 'tvshow')
+    tag.setDbId(int(c['dbid']))
+    tag.setTitle(li['title'] or c['title'])
+    if li.get('year') or c.get('year'):
+        tag.setYear(int(li.get('year') or c['year']))
+    tag.setPlaycount(int(li.get('playcount') or 0))
+    # a thumb always (the poster when there is none), no file path and an empty stream (below): Kodi's own loader
+    # otherwise asks the library for each title's art and stream details and looks for art files beside the video
+    # (~2 s for 96 titles on the box after the row was served, now ~1 s). The row opens a title with
+    # RunScript(..DBType, DBID), not with the path; the page shows no stream facts of these titles.
+    art = {'poster': li.get('poster'), 'thumb': li.get('thumb') or li.get('poster'), 'fanart': li.get('fanart')}
+    art = dict((k, v) for k, v in art.items() if v)
+    if art:
+        item.setArt(art)
+    path = NOOP
+    tag.addVideoStream(xbmc.VideoStreamDetail())
+    if film:
+        pos, total = li.get('resume') or (0, 0)
+        if pos:
+            tag.setResumePoint(float(pos), float(total or 0))
+    else:
+        total, watched = int(li.get('episodes') or 0), int(li.get('seen') or 0)
+        item.setProperty('TotalEpisodes', str(total))
+        item.setProperty('WatchedEpisodes', str(watched))
+        item.setProperty('UnWatchedEpisodes', str(max(0, total - watched)))
+        item.setProperty('TotalSeasons', str(int(li.get('seasons') or 0)))
+        if total:
+            item.setProperty('WatchedEpisodePercent', str(int(round(100.0 * watched / total))))
+    item.setProperty('aeon.owned', '1')
+    return path, item, not film
+
+
+def person_list(part, pid, kind='all'):
+    """The person page's lists from person.py's file (skin 0.57.6)."""
+    import person
+    data = person.load(pid)
+    if not data:
+        return []
+    as_text, watched_text = person.text(32910), person.text(32903)
+    items = []
+    if part == 'lib':
+        for i, c in enumerate(data['lib']):
+            if c.get('li'):
+                made = person_lib_item(c)
+            else:                               # a file from before 0.3.142
+                made = library_movie(c['dbid']) if c['kind'] == 'movie' else library_show(c['dbid'])
+            if not made:
+                continue
+            path, item, folder = made
+            item.setProperty('aeon.pp.idx', str(i))
+            item.setProperty('aeon.pp.col', str(c.get('col', -1)))
+            item.setProperty('aeon.pp.role', (c['role'] if c.get('crew') else as_text % c['role']) if c.get('role') else '')
+            item.setProperty('aeon.pp.line', person_line(c, as_text, watched_text))
+            items.append((path, item, False))
+    elif part == 'axis':
+        for col in data['axis']:
+            item = xbmcgui.ListItem(label=col['decade'], offscreen=True)
+            item.setProperty('n', str(col['n']))
+            item.setProperty('lib', '1' if col['lib'] else '')
+            item.setProperty('col', str(col['col']))
+            items.append((NOOP, item, False))
+    elif part == 'wall':
+        for c in data['wall']:
+            if kind in ('movie', 'tv') and c['kind'] != kind:
+                continue
+            item = xbmcgui.ListItem(label=c['title'], offscreen=True)
+            item.setProperty('year', str(c['year']) if c['year'] else '')
+            art = {'poster': c['poster'], 'thumb': c['poster'], 'fanart': c['fanart']}
+            item.setArt(dict((k, v) for k, v in art.items() if v))
+            item.setProperty('aeon.missing', '1')
+            item.setProperty('aeon.pp.kind', c['kind'])
+            role = (c['role'] if c.get('crew') else as_text % c['role']) if c.get('role') else ''
+            item.setProperty('aeon.pp.role', role)
+            item.setProperty('aeon.pp.rating', ('%.1f' % c['rating']) if c.get('rating') else '')
+            item.setProperty('aeon.pp.line', '  ·  '.join(b for b in (str(c['year']) if c['year'] else '', role,
+                                                                       'TMDb %.1f' % c['rating'] if c.get('rating') else '') if b))
+            items.append((NOOP, item, False))
+    elif part == 'pics':
+        for icon in (data.get('facts') or {}).get('pics') or ():
+            url = icon if '://' in icon else 'https://image.tmdb.org/t/p/original' + icon
+            item = xbmcgui.ListItem(label='', offscreen=True)
+            item.setArt({'thumb': url, 'icon': url})
+            items.append((NOOP, item, False))
+    return items
+
+
 RELEASE_WORDS = {'cinema': 32038, 'cinemanow': 32039, 'digital': 32040, 'physical': 32041, 'newshow': 32042, 'album': 32043}
 
 
@@ -1135,8 +1235,9 @@ def main():
         xbmcplugin.endOfDirectory(handle, succeeded=True, cacheToDisc=False)
         return
     if info == 'playercast':
-        # plugin://script.aeon.helper/?info=playercast[&dbtype=episode|movie&dbid=<id>]: the cast (default: of the video playing)
-        # (Fused Glass information screen); label = name, label2 = character, art thumb = photo when it is a real path
+        # plugin://script.aeon.helper/?info=playercast[&dbtype=episode|movie|tvshow&dbid=<id>]: the cast (default: of the video
+        # playing) (Fused Glass information screen; 0.3.141 also the information page's cast row of library titles, skin
+        # 0.57.7); label = name, label2 = character, art thumb = photo when it is a real path
         import playerfacts
         dbid = int(params['dbid']) if params.get('dbid', '').isdigit() else 0
         dbtype = params.get('dbtype', '')
@@ -1229,6 +1330,17 @@ def main():
         xbmcplugin.setContent(handle, 'images')
         xbmcplugin.addDirectoryItems(handle, items, len(items))
         xbmcplugin.endOfDirectory(handle, succeeded=True, cacheToDisc=False)
+        return
+    if info == 'person':
+        # plugin://script.aeon.helper/?info=person&part=lib|axis|wall|pics&id=<tmdb id>[&kind=all|movie|tv]&t=<token>:
+        # the person page's lists (skin 0.57.6, person.py writes the data)
+        items = person_list(params.get('part', ''), params.get('id', ''), params.get('kind', 'all'))
+        xbmcplugin.setContent(handle, 'movies' if params.get('part') in ('lib', 'wall') else 'images')
+        xbmcplugin.addDirectoryItems(handle, items, len(items))
+        xbmcplugin.endOfDirectory(handle, succeeded=True, cacheToDisc=False)
+        if params.get('part') in ('lib', 'axis'):
+            # person.py writes the other leader-line pictures once the row and the axis are in (0.3.142)
+            xbmcgui.Window(10000).setProperty('aeon.pp.sent.' + params['part'], params.get('t', ''))
         return
     if info == 'online':
         items = online_list(params.get('list'), params.get('type'), params.get('query', ''), params.get('year', ''), bare=params.get('bare') == '1')

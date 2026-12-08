@@ -88,14 +88,16 @@ def main():
 
 
 def cast(dbtype, dbid):
-    """Cast of a library episode / film as (name, role, photo); a photo only when it is a real path (the library can
-    hold bare file names such as 'Morfydd_Clark.jpg' that Kodi cannot find)."""
+    """Cast of a library episode / film / TV show (0.3.141) as (name, role, photo); a photo only when it is a real
+    path (the library can hold bare file names such as 'Morfydd_Clark.jpg' that Kodi cannot find)."""
     if not dbid:
         return []
     if dbtype == 'episode':
         details = rpc('VideoLibrary.GetEpisodeDetails', {'episodeid': dbid, 'properties': ['cast']}).get('episodedetails') or {}
     elif dbtype == 'movie':
         details = rpc('VideoLibrary.GetMovieDetails', {'movieid': dbid, 'properties': ['cast']}).get('moviedetails') or {}
+    elif dbtype == 'tvshow':
+        details = rpc('VideoLibrary.GetTVShowDetails', {'tvshowid': dbid, 'properties': ['cast']}).get('tvshowdetails') or {}
     else:
         return []
     people = []
