@@ -33,8 +33,8 @@ def xbt_names(path):
 
 def pick(studios, names):
     """(logo, text) for Kodi's joined studios (skin 0.56.11; the user: "just use one if this movie doesn't have one"):
-    the first studio that has a logo in the pack, else no logo and the first studio's name for the skin to show as
-    text. names None (no pack to read): the first studio, as before."""
+    the first studio that has a logo in the pack. 0.3.135 (user, 2026-12-06: "next studio with a logo"): when none
+    has one, nothing at all (no name as text). names None (no pack to read): the first studio, as before."""
     parts = [part.strip() for part in (studios or '').split(' / ') if part.strip()]
     if not parts:
         return '', ''
@@ -43,4 +43,4 @@ def pick(studios, names):
     for part in parts:
         if part.lower() + '.png' in names:
             return part, ''
-    return '', parts[0]
+    return '', ''

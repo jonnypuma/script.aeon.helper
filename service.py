@@ -26,8 +26,10 @@ import addonart
 import musicbio
 import epcomb
 import focusart
+import wrapart
 import setrow
 import guiread
+import artpickshape                 # 0.3.136: Choose art warns about a wrong shape
 import picshow                      # 0.3.133: Pictures > Showcase (skin 0.57.0)
 import videocache
 from resources.lib import backdrops, boxart, cinema, dvprofile, mediainfo, multiep, planner
@@ -1576,11 +1578,13 @@ def run():
     sidecars = MediaInfoSidecar()
     player_sidecar = PlayerSidecar()
     focus_art = focusart.FocusArt()                # 0.3.108: the focused title's art at once in a big library
+    wrap_art = wrapart.WrapArt()                   # 0.3.135: Showcase's wrapped-around posters at once
     set_row = setrow.SetRow()                      # 0.3.109: the spotlight's set strip path (a Kodi 22 freeze)
     join_episodes = JoinEpisodes()
     studios = {}
     memory = MemoryTrim()
     art_types = ArtTypeWatch()
+    art_pick_shape = artpickshape.ArtPickShape()
     pic_show = picshow.PicShow()
     smooth_progress = smoothprog.SmoothProgress()   # Now playing: the fill glides (0.3.84)
     chapter_pictures = chapterwin.ChapterPictures()
@@ -1620,6 +1624,16 @@ def run():
                 epcomb.publish_season(*key)           # Fused Glass season views: the next airing (0.3.115)
             except Exception as error:
                 xbmc.log('[script.aeon.helper] season airing: %s' % error, xbmc.LOGINFO)
+            try:
+                epcomb.publish_resume(*key)           # info panels: "53:19 of 58:09 · 0·05 left" (0.3.135)
+                epcomb.publish_setyears(*key)         # a set's "1998 – 2005" (0.3.135)
+            except Exception as error:
+                xbmc.log('[script.aeon.helper] resume text: %s' % error, xbmc.LOGINFO)
+        try:                                          # the Song list's album length (0.3.135)
+            epcomb.publish_album(xbmc.getInfoLabel('Container.FolderPath')
+                                 if xbmc.getCondVisibility('Window.IsActive(10502) + Container.Content(songs)') else '')
+        except Exception as error:
+            xbmc.log('[script.aeon.helper] album length: %s' % error, xbmc.LOGINFO)
         # the video playing: its ratings for the player overlays (aeon.r.player.*); VideoPlayer.Rating(name) only
         # ever returns the default rating
         pkey = player_key()
@@ -1650,11 +1664,16 @@ def run():
         sidecars.tick()
         player_sidecar.tick()
         focus_art.tick()
+        try:
+            wrap_art.tick()
+        except Exception as error:  # noqa: BLE001 - never stop the service for a poster
+            xbmc.log('[script.aeon.helper] wrapart: %s' % error, xbmc.LOGWARNING)
         set_row.tick(time.time())
         join_episodes.tick()
         publish_studios(studios)
         memory.tick()
         art_types.tick()
+        art_pick_shape.tick()
         pic_show.tick()
         smooth_progress.tick()
         chapter_pictures.tick()

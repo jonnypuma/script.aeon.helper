@@ -831,6 +831,10 @@ def main(argv):
     elif argv[0] == 'search' and len(argv) >= 2:
         import searchhist
         searchhist.run(argv[1])
+    elif argv[0] == 'kbsearch' and len(argv) >= 2:
+        # a recent search picked under the Aeon menu-style keyboard on the Search page (skin 0.57.1)
+        import searchhist
+        searchhist.typed(argv[1])
     elif argv[0] == 'searchkey' and len(argv) >= 2:
         # the Fused Glass Search window's own keyboard: del, space, clear, kodi (Kodi's keyboard) (0.3.73)
         import searchwin

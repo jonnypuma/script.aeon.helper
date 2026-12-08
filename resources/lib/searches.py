@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Recent searches of the skin's Search window: newest first, no repeats (case ignored), at most LIMIT. No Kodi imports."""
 
-LIMIT = 8
+LIMIT = 10
 
 
 def clean(query):

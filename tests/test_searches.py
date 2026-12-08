@@ -24,7 +24,7 @@ class TestSearches(unittest.TestCase):
             h = searches.add(h, 'q%d' % i)
         self.assertEqual(len(h), searches.LIMIT)
         self.assertEqual(h[0], 'q11')
-        self.assertEqual(h[-1], 'q4')
+        self.assertEqual(h[-1], 'q2')
 
     def test_clean_folds_spaces(self):
         self.assertEqual(searches.clean('  tulsa   king '), 'tulsa king')

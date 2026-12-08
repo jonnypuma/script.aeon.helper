@@ -2,7 +2,7 @@
 """Recent searches for the skin (Home > Search shows them; 0.31.0).
 
 The service watches the Search window (1150): once the keyboard has closed on a query, the query is added to
-addon_data/script.aeon.helper/searches.json and published as Window(Home).Property(aeon.search.1..8) with
+addon_data/script.aeon.helper/searches.json and published as Window(Home).Property(aeon.search.1..10) with
 aeon.search.count. RunScript(script.aeon.helper,search,N) opens the Search window and types recent search N into
 its keyboard (JSON-RPC Input.SendText, done), so the results load as if typed; search,clear forgets them all."""
 import json
@@ -74,6 +74,19 @@ def tick(state):
     history = searches.add(load(), query)
     save(history)
     publish(history)
+
+
+def typed(arg):
+    """kbsearch,N: the keyboard is already open (Search page, Aeon menu styles): type recent search N and press Done."""
+    history = load()
+    try:
+        query = history[int(arg) - 1]
+    except (ValueError, IndexError):
+        return
+    if not xbmc.getCondVisibility('Window.IsActive(virtualkeyboard)'):
+        return
+    xbmc.executeJSONRPC(json.dumps({'jsonrpc': '2.0', 'id': 1, 'method': 'Input.SendText',
+                                    'params': {'text': query, 'done': True}}))
 
 
 def run(arg):

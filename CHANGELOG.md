@@ -3,6 +3,30 @@
 The helper is released together with the skin. Each version below names the skin version it came with. The skin's
 `CHANGELOG.md` tells the whole story of each feature. Versions not listed here have no note of their own there.
 
+## 0.3.135
+
+- Choose art (`artpickshape.py`): while the art picker is open, the focused picture is measured (texture cache,
+  else its header: JPEG, PNG, WebP, GIF, BMP, no Pillow needed) and aeon.artbad / aeon.artshape / aeon.artwant tell
+  the skin when its shape is wrong for the art type (`artshape.PICK`).
+- Player panel track cards (`round3.audiostreams`): E-AC3 / AC3 read DD+ / DD (DD+ Atmos), like the info page
+  chips; a few more codec names (DTS-HD, MP2, Vorbis, LPCM).
+- Info panels (skin 0.57.1, the info panel rule): the item in focus, when in progress, gets aeon.pf.resume
+  ("53:19 of 58:09  ·  0·05 left", the time left as the rows write it) with aeon.pf.rtype / aeon.pf.rid; Episode
+  combined's aeon.ec.left / aeon.ec.resume use the same "0·05 left".
+- A movie set in focus: aeon.pf.setyears ("1998 – 2005") with aeon.pf.setid.
+- Episode combined's season block: aeon.ec.stats says "0 of 8 episodes watched", aeon.ec.prog "1 in progress"
+  (a line of its own, the block is narrow).
+- The Song list's album: aeon.alb.len ("41 min", "1h 04m") with aeon.alb.path, the folder it belongs to.
+- Showcase (`wrapart.py`): the posters of up to 12 titles left of the focus that wrapped around to the end of the list
+  are asked for at once and published as aeon.sc<i>.poster / .type / .dbid (Kodi loads a big list's art from the top).
+- Studio logos: when no studio of the item has a logo in the pack, nothing (the name was shown as text).
+
+## 0.3.134
+
+- Recent searches: ten are kept (were eight), and `RunScript(script.aeon.helper,kbsearch,N)` types recent search N
+  into the open keyboard and presses Done, for the recent-search strip under the Aeon menu-style keyboards on the
+  Search page (skin 0.57.1).
+
 ## 0.3.133
 
 - Pictures > Showcase (skin 0.57.0, `picshow.py`): the letters the folder has, the focused folder's line ("3 folders

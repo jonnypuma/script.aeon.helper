@@ -232,9 +232,10 @@ def audiostreams():
         code = a.get('language') or ''
         name = xbmc.convertLanguage(code, xbmc.ENGLISH_NAME) or code or '?'
         c = (a.get('codec') or '').lower()
-        codec = {'truehd': 'TrueHD', 'truehd_atmos': 'TrueHD Atmos', 'eac3': 'E-AC3', 'eac3_ddp_atmos': 'E-AC3 Atmos', 'ac3': 'AC3',
+        codec = {'truehd': 'TrueHD', 'truehd_atmos': 'TrueHD Atmos', 'eac3': 'DD+', 'eac3_ddp_atmos': 'DD+ Atmos', 'ac3': 'DD',
                  'dtshd_ma': 'DTS-HD MA', 'dtshd_ma_x': 'DTS:X', 'dtshd_ma_x_imax': 'DTS:X IMAX', 'dtshd_hra': 'DTS-HD HRA',
-                 'dca': 'DTS', 'opus': 'Opus', 'flac': 'FLAC', 'aac': 'AAC', 'mp3': 'MP3', 'pcm_s16le': 'PCM', 'pcm_s24le': 'PCM'
+                 'dca': 'DTS', 'dts': 'DTS', 'dtshd': 'DTS-HD', 'dtshd_hr': 'DTS-HD HRA', 'opus': 'Opus',
+                 'flac': 'FLAC', 'aac': 'AAC', 'mp3': 'MP3', 'mp2': 'MP2', 'vorbis': 'Vorbis', 'pcm_s16le': 'PCM', 'pcm_s24le': 'PCM', 'lpcm': 'PCM'
                  }.get(c, c.replace('_', ' ').upper())
         detail = '  ·  '.join(x for x in (codec, chans.get(a.get('channels'), str(a.get('channels') or '')), a.get('name') or '') if x)
         item = xbmcgui.ListItem(label=name, label2=detail, offscreen=True)
