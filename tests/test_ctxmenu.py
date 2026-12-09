@@ -44,21 +44,36 @@ class TestCtxMenu(unittest.TestCase):
         self.assertEqual(ctxmenu.library_for('', False, False), '')
 
     def test_order_and_moves(self):
-        self.assertEqual(ctxmenu.read_order(['', '', '', '']), ['refresh', 'update', 'clean', 'shot'])
-        self.assertEqual(ctxmenu.read_order(['shot', 'clean', 'update', 'refresh']), ['shot', 'clean', 'update', 'refresh'])
-        self.assertEqual(ctxmenu.read_order(['shot', 'shot', 'update', 'refresh']), list(ctxmenu.ACTIONS))
+        self.assertEqual(ctxmenu.read_order(['', '', '', '', '']), ['refresh', 'update', 'clean', 'shot', 'arradd'])
+        self.assertEqual(ctxmenu.read_order(['shot', 'clean', 'arradd', 'update', 'refresh']), ['shot', 'clean', 'arradd', 'update', 'refresh'])
+        self.assertEqual(ctxmenu.read_order(['shot', 'shot', 'update', 'refresh', 'arradd']), list(ctxmenu.ACTIONS))
+        # an order set before 0.3.143 (four items, the fifth string empty) keeps its four, Add comes last
+        self.assertEqual(ctxmenu.read_order(['shot', 'clean', 'update', 'refresh', '']), ['shot', 'clean', 'update', 'refresh', 'arradd'])
         order = list(ctxmenu.ACTIONS)
-        self.assertEqual(ctxmenu.moved(order, 4, -1), (['refresh', 'update', 'shot', 'clean'], 3))
-        self.assertEqual(ctxmenu.moved(order, 1, 1), (['update', 'refresh', 'clean', 'shot'], 2))
+        self.assertEqual(ctxmenu.moved(order, 4, -1), (['refresh', 'update', 'shot', 'clean', 'arradd'], 3))
+        self.assertEqual(ctxmenu.moved(order, 1, 1), (['update', 'refresh', 'clean', 'shot', 'arradd'], 2))
+        self.assertEqual(ctxmenu.moved(order, 4, 1), (['refresh', 'update', 'clean', 'arradd', 'shot'], 5))
         self.assertEqual(ctxmenu.moved(order, 1, -1), (order, 1))
-        self.assertEqual(ctxmenu.moved(order, 4, 1), (order, 4))
+        self.assertEqual(ctxmenu.moved(order, 5, 1), (order, 5))
+        self.assertEqual(len(ctxmenu.ROWS), len(ctxmenu.ACTIONS))
+
+    def test_arradd_items(self):
+        items = ctxmenu.addon_items()
+        self.assertEqual(items.count('<item '), 5 * 6)
+        self.assertIn('args="arradd,5,movie"', items)
+        self.assertIn('args="arradd,1,tv"', items)
+        # place 5 holds Add when its string is empty (also in an order set before it came)
+        self.assertIn('[String.IsEqual(Skin.String(aeon.ctx.pos5),arradd) | String.IsEmpty(Skin.String(aeon.ctx.pos5))]', items)
+        self.assertIn('Container.Content(movies) + !String.IsEmpty(Addon.SettingStr(script.aeon.helper,radarr_url))', items)
+        self.assertIn('Container.Content(tvshows) + !String.IsEmpty(Addon.SettingStr(script.aeon.helper,sonarr_url))', items)
+        self.assertIn('!Skin.HasSetting(aeon.ctx.noarr)', items)
 
     def test_addon_xml_has_every_item_at_every_place(self):
         here = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'addon.xml')
         with open(here, encoding='utf-8') as handle:
             xml = handle.read()
         self.assertIn(ctxmenu.addon_items(), xml)
-        self.assertEqual(xml.count('<item library="context.py"'), 16)
+        self.assertEqual(xml.count('<item library="context.py"'), 30)          # 5 places x (4 + Add movie + Add TV show)
         # the default order without any skin string set: place 1 = refresh, place 4 = screenshot (on by default)
         self.assertIn('String.IsEmpty(Skin.String(aeon.ctx.pos1))', ctxmenu.at_place(4, 'shot'))
         self.assertNotIn('IsEmpty', ctxmenu.at_place(1, 'shot'))

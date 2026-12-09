@@ -437,6 +437,7 @@ def person_list(part, pid, kind='all'):
             item.setArt(dict((k, v) for k, v in art.items() if v))
             item.setProperty('aeon.missing', '1')
             item.setProperty('aeon.pp.kind', c['kind'])
+            item.setProperty('aeon.pp.tmdb', str(c.get('tmdb') or ''))
             role = (c['role'] if c.get('crew') else as_text % c['role']) if c.get('role') else ''
             item.setProperty('aeon.pp.role', role)
             item.setProperty('aeon.pp.rating', ('%.1f' % c['rating']) if c.get('rating') else '')

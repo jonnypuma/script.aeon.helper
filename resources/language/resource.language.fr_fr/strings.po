@@ -207,3 +207,71 @@ msgstr "Final de saison"
 msgctxt "#32052"
 msgid "Series finale"
 msgstr "Final de la série"
+
+msgctxt "#32053"
+msgid "Add movie"
+msgstr "Ajouter un film"
+
+msgctxt "#32054"
+msgid "Add TV show"
+msgstr "Ajouter une série"
+
+msgctxt "#32055"
+msgid "Already in %s"
+msgstr "Déjà dans %s"
+
+msgctxt "#32056"
+msgid "Added to %s, searching"
+msgstr "Ajouté à %s, recherche en cours"
+
+msgctxt "#32057"
+msgid "Added to %s"
+msgstr "Ajouté à %s"
+
+msgctxt "#32058"
+msgid "Quality profile"
+msgstr "Profil de qualité"
+
+msgctxt "#32059"
+msgid "Root folder"
+msgstr "Dossier racine"
+
+msgctxt "#32060"
+msgid "Search when added"
+msgstr "Rechercher à l’ajout"
+
+msgctxt "#32061"
+msgid "Could not add to %s"
+msgstr "Impossible d’ajouter à %s"
+
+msgctxt "#32062"
+msgid "%s free"
+msgstr "%s libres"
+
+msgctxt "#32063"
+msgid "Downloaded"
+msgstr "Téléchargé"
+
+msgctxt "#32064"
+msgid "Wanted"
+msgstr "Recherché"
+
+msgctxt "#32065"
+msgid "Not monitored"
+msgstr "Non surveillé"
+
+msgctxt "#32066"
+msgid "Titles you add from a person page or with the Add movie / Add TV show context items get this profile. OK lists the app's profiles."
+msgstr "Les titres ajoutés depuis la page d’une personne ou avec Ajouter un film / Ajouter une série du menu contextuel reçoivent ce profil. OK affiche les profils de l’application."
+
+msgctxt "#32067"
+msgid "Where titles you add are saved. OK lists the app's root folders and their free space."
+msgstr "Où les titres ajoutés sont enregistrés. OK affiche les dossiers racine de l’application et leur espace libre."
+
+msgctxt "#32068"
+msgid "Start looking for a title as soon as it is added."
+msgstr "Lancer la recherche d’un titre dès qu’il est ajouté."
+
+msgctxt "#32069"
+msgid "The search starts at once."
+msgstr "La recherche démarre tout de suite."

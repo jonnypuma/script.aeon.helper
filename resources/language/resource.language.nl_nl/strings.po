@@ -207,3 +207,71 @@ msgstr "Seizoensfinale"
 msgctxt "#32052"
 msgid "Series finale"
 msgstr "Seriefinale"
+
+msgctxt "#32053"
+msgid "Add movie"
+msgstr "Film toevoegen"
+
+msgctxt "#32054"
+msgid "Add TV show"
+msgstr "Serie toevoegen"
+
+msgctxt "#32055"
+msgid "Already in %s"
+msgstr "Staat al in %s"
+
+msgctxt "#32056"
+msgid "Added to %s, searching"
+msgstr "Toegevoegd aan %s, zoeken gestart"
+
+msgctxt "#32057"
+msgid "Added to %s"
+msgstr "Toegevoegd aan %s"
+
+msgctxt "#32058"
+msgid "Quality profile"
+msgstr "Kwaliteitsprofiel"
+
+msgctxt "#32059"
+msgid "Root folder"
+msgstr "Hoofdmap"
+
+msgctxt "#32060"
+msgid "Search when added"
+msgstr "Zoeken bij toevoegen"
+
+msgctxt "#32061"
+msgid "Could not add to %s"
+msgstr "Toevoegen aan %s mislukt"
+
+msgctxt "#32062"
+msgid "%s free"
+msgstr "%s vrij"
+
+msgctxt "#32063"
+msgid "Downloaded"
+msgstr "Gedownload"
+
+msgctxt "#32064"
+msgid "Wanted"
+msgstr "Gezocht"
+
+msgctxt "#32065"
+msgid "Not monitored"
+msgstr "Niet bewaakt"
+
+msgctxt "#32066"
+msgid "Titles you add from a person page or with the Add movie / Add TV show context items get this profile. OK lists the app's profiles."
+msgstr "Titels die je toevoegt vanaf een persoonspagina of met Film toevoegen / Serie toevoegen in het contextmenu krijgen dit profiel. OK toont de profielen van de app."
+
+msgctxt "#32067"
+msgid "Where titles you add are saved. OK lists the app's root folders and their free space."
+msgstr "Waar toegevoegde titels worden opgeslagen. OK toont de hoofdmappen van de app en hun vrije ruimte."
+
+msgctxt "#32068"
+msgid "Start looking for a title as soon as it is added."
+msgstr "Meteen naar een titel zoeken zodra die is toegevoegd."
+
+msgctxt "#32069"
+msgid "The search starts at once."
+msgstr "Het zoeken begint meteen."

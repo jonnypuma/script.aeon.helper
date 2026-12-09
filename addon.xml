@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="script.aeon.helper" name="Aeon Fuse Helper" version="0.3.142" provider-name="Aeon Fuse">
+<addon id="script.aeon.helper" name="Aeon Fuse Helper" version="0.3.143" provider-name="Aeon Fuse">
 	<requires>
 		<import addon="xbmc.python" version="3.0.1"/>
 		<!-- optional: the Planner and online lists read TMDb Helper; artwork colours come from KarmaMole's helper -->
@@ -32,6 +32,14 @@
 				<label>32003</label>
 				<visible>String.IsEqual(Skin.String(aeon.ctx.pos1),shot) + !Skin.HasSetting(aeon.ctx.noshot)</visible>
 			</item>
+			<item library="context.py" args="arradd,1,movie">
+				<label>32053</label>
+				<visible>String.IsEqual(Skin.String(aeon.ctx.pos1),arradd) + !Skin.HasSetting(aeon.ctx.noarr) + Window.IsActive(videos) + Container.Content(movies) + !String.IsEmpty(Addon.SettingStr(script.aeon.helper,radarr_url)) + !String.IsEmpty(Addon.SettingStr(script.aeon.helper,radarr_key))</visible>
+			</item>
+			<item library="context.py" args="arradd,1,tv">
+				<label>32054</label>
+				<visible>String.IsEqual(Skin.String(aeon.ctx.pos1),arradd) + !Skin.HasSetting(aeon.ctx.noarr) + Window.IsActive(videos) + Container.Content(tvshows) + !String.IsEmpty(Addon.SettingStr(script.aeon.helper,sonarr_url)) + !String.IsEmpty(Addon.SettingStr(script.aeon.helper,sonarr_key))</visible>
+			</item>
 			<item library="context.py" args="refresh,2">
 				<label>32000</label>
 				<visible>String.IsEqual(Skin.String(aeon.ctx.pos2),refresh) + Skin.HasSetting(aeon.ctx.refresh) + !ListItem.IsParentFolder + Integer.IsGreater(ListItem.DBID,0) + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,musicvideo)]</visible>
@@ -47,6 +55,14 @@
 			<item library="context.py" args="shot,2">
 				<label>32003</label>
 				<visible>String.IsEqual(Skin.String(aeon.ctx.pos2),shot) + !Skin.HasSetting(aeon.ctx.noshot)</visible>
+			</item>
+			<item library="context.py" args="arradd,2,movie">
+				<label>32053</label>
+				<visible>String.IsEqual(Skin.String(aeon.ctx.pos2),arradd) + !Skin.HasSetting(aeon.ctx.noarr) + Window.IsActive(videos) + Container.Content(movies) + !String.IsEmpty(Addon.SettingStr(script.aeon.helper,radarr_url)) + !String.IsEmpty(Addon.SettingStr(script.aeon.helper,radarr_key))</visible>
+			</item>
+			<item library="context.py" args="arradd,2,tv">
+				<label>32054</label>
+				<visible>String.IsEqual(Skin.String(aeon.ctx.pos2),arradd) + !Skin.HasSetting(aeon.ctx.noarr) + Window.IsActive(videos) + Container.Content(tvshows) + !String.IsEmpty(Addon.SettingStr(script.aeon.helper,sonarr_url)) + !String.IsEmpty(Addon.SettingStr(script.aeon.helper,sonarr_key))</visible>
 			</item>
 			<item library="context.py" args="refresh,3">
 				<label>32000</label>
@@ -64,6 +80,14 @@
 				<label>32003</label>
 				<visible>String.IsEqual(Skin.String(aeon.ctx.pos3),shot) + !Skin.HasSetting(aeon.ctx.noshot)</visible>
 			</item>
+			<item library="context.py" args="arradd,3,movie">
+				<label>32053</label>
+				<visible>String.IsEqual(Skin.String(aeon.ctx.pos3),arradd) + !Skin.HasSetting(aeon.ctx.noarr) + Window.IsActive(videos) + Container.Content(movies) + !String.IsEmpty(Addon.SettingStr(script.aeon.helper,radarr_url)) + !String.IsEmpty(Addon.SettingStr(script.aeon.helper,radarr_key))</visible>
+			</item>
+			<item library="context.py" args="arradd,3,tv">
+				<label>32054</label>
+				<visible>String.IsEqual(Skin.String(aeon.ctx.pos3),arradd) + !Skin.HasSetting(aeon.ctx.noarr) + Window.IsActive(videos) + Container.Content(tvshows) + !String.IsEmpty(Addon.SettingStr(script.aeon.helper,sonarr_url)) + !String.IsEmpty(Addon.SettingStr(script.aeon.helper,sonarr_key))</visible>
+			</item>
 			<item library="context.py" args="refresh,4">
 				<label>32000</label>
 				<visible>String.IsEqual(Skin.String(aeon.ctx.pos4),refresh) + Skin.HasSetting(aeon.ctx.refresh) + !ListItem.IsParentFolder + Integer.IsGreater(ListItem.DBID,0) + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,musicvideo)]</visible>
@@ -79,6 +103,38 @@
 			<item library="context.py" args="shot,4">
 				<label>32003</label>
 				<visible>[String.IsEqual(Skin.String(aeon.ctx.pos4),shot) | String.IsEmpty(Skin.String(aeon.ctx.pos1))] + !Skin.HasSetting(aeon.ctx.noshot)</visible>
+			</item>
+			<item library="context.py" args="arradd,4,movie">
+				<label>32053</label>
+				<visible>String.IsEqual(Skin.String(aeon.ctx.pos4),arradd) + !Skin.HasSetting(aeon.ctx.noarr) + Window.IsActive(videos) + Container.Content(movies) + !String.IsEmpty(Addon.SettingStr(script.aeon.helper,radarr_url)) + !String.IsEmpty(Addon.SettingStr(script.aeon.helper,radarr_key))</visible>
+			</item>
+			<item library="context.py" args="arradd,4,tv">
+				<label>32054</label>
+				<visible>String.IsEqual(Skin.String(aeon.ctx.pos4),arradd) + !Skin.HasSetting(aeon.ctx.noarr) + Window.IsActive(videos) + Container.Content(tvshows) + !String.IsEmpty(Addon.SettingStr(script.aeon.helper,sonarr_url)) + !String.IsEmpty(Addon.SettingStr(script.aeon.helper,sonarr_key))</visible>
+			</item>
+			<item library="context.py" args="refresh,5">
+				<label>32000</label>
+				<visible>String.IsEqual(Skin.String(aeon.ctx.pos5),refresh) + Skin.HasSetting(aeon.ctx.refresh) + !ListItem.IsParentFolder + Integer.IsGreater(ListItem.DBID,0) + [String.IsEqual(ListItem.DBType,movie) | String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,episode) | String.IsEqual(ListItem.DBType,musicvideo)]</visible>
+			</item>
+			<item library="context.py" args="update,5">
+				<label>32001</label>
+				<visible>String.IsEqual(Skin.String(aeon.ctx.pos5),update) + Skin.HasSetting(aeon.ctx.update) + [Window.IsActive(videos) | Window.IsActive(music) | Window.IsActive(home)]</visible>
+			</item>
+			<item library="context.py" args="clean,5">
+				<label>32002</label>
+				<visible>String.IsEqual(Skin.String(aeon.ctx.pos5),clean) + Skin.HasSetting(aeon.ctx.clean) + [Window.IsActive(videos) | Window.IsActive(music) | Window.IsActive(home)]</visible>
+			</item>
+			<item library="context.py" args="shot,5">
+				<label>32003</label>
+				<visible>String.IsEqual(Skin.String(aeon.ctx.pos5),shot) + !Skin.HasSetting(aeon.ctx.noshot)</visible>
+			</item>
+			<item library="context.py" args="arradd,5,movie">
+				<label>32053</label>
+				<visible>[String.IsEqual(Skin.String(aeon.ctx.pos5),arradd) | String.IsEmpty(Skin.String(aeon.ctx.pos5))] + !Skin.HasSetting(aeon.ctx.noarr) + Window.IsActive(videos) + Container.Content(movies) + !String.IsEmpty(Addon.SettingStr(script.aeon.helper,radarr_url)) + !String.IsEmpty(Addon.SettingStr(script.aeon.helper,radarr_key))</visible>
+			</item>
+			<item library="context.py" args="arradd,5,tv">
+				<label>32054</label>
+				<visible>[String.IsEqual(Skin.String(aeon.ctx.pos5),arradd) | String.IsEmpty(Skin.String(aeon.ctx.pos5))] + !Skin.HasSetting(aeon.ctx.noarr) + Window.IsActive(videos) + Container.Content(tvshows) + !String.IsEmpty(Addon.SettingStr(script.aeon.helper,sonarr_url)) + !String.IsEmpty(Addon.SettingStr(script.aeon.helper,sonarr_key))</visible>
 			</item>
 		</menu>
 	</extension>

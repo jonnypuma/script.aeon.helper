@@ -207,3 +207,71 @@ msgstr "シーズンフィナーレ"
 msgctxt "#32052"
 msgid "Series finale"
 msgstr "シリーズ最終回"
+
+msgctxt "#32053"
+msgid "Add movie"
+msgstr "映画を追加"
+
+msgctxt "#32054"
+msgid "Add TV show"
+msgstr "TV番組を追加"
+
+msgctxt "#32055"
+msgid "Already in %s"
+msgstr "%s に登録済み"
+
+msgctxt "#32056"
+msgid "Added to %s, searching"
+msgstr "%s に追加しました（検索中）"
+
+msgctxt "#32057"
+msgid "Added to %s"
+msgstr "%s に追加しました"
+
+msgctxt "#32058"
+msgid "Quality profile"
+msgstr "品質プロファイル"
+
+msgctxt "#32059"
+msgid "Root folder"
+msgstr "ルートフォルダー"
+
+msgctxt "#32060"
+msgid "Search when added"
+msgstr "追加時に検索"
+
+msgctxt "#32061"
+msgid "Could not add to %s"
+msgstr "%s に追加できませんでした"
+
+msgctxt "#32062"
+msgid "%s free"
+msgstr "空き %s"
+
+msgctxt "#32063"
+msgid "Downloaded"
+msgstr "ダウンロード済み"
+
+msgctxt "#32064"
+msgid "Wanted"
+msgstr "未取得"
+
+msgctxt "#32065"
+msgid "Not monitored"
+msgstr "監視なし"
+
+msgctxt "#32066"
+msgid "Titles you add from a person page or with the Add movie / Add TV show context items get this profile. OK lists the app's profiles."
+msgstr "人物ページやコンテキストメニューの「映画を追加」「TV番組を追加」で追加したタイトルにこのプロファイルを使います。OKでアプリのプロファイル一覧を表示します。"
+
+msgctxt "#32067"
+msgid "Where titles you add are saved. OK lists the app's root folders and their free space."
+msgstr "追加したタイトルの保存先です。OKでアプリのルートフォルダーと空き容量を表示します。"
+
+msgctxt "#32068"
+msgid "Start looking for a title as soon as it is added."
+msgstr "追加したらすぐにタイトルの検索を始めます。"
+
+msgctxt "#32069"
+msgid "The search starts at once."
+msgstr "検索はすぐに始まります。"

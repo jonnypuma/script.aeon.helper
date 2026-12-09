@@ -207,3 +207,71 @@ msgstr "Säsongsfinal"
 msgctxt "#32052"
 msgid "Series finale"
 msgstr "Seriefinal"
+
+msgctxt "#32053"
+msgid "Add movie"
+msgstr "Lägg till film"
+
+msgctxt "#32054"
+msgid "Add TV show"
+msgstr "Lägg till tv-serie"
+
+msgctxt "#32055"
+msgid "Already in %s"
+msgstr "Finns redan i %s"
+
+msgctxt "#32056"
+msgid "Added to %s, searching"
+msgstr "Tillagd i %s, söker"
+
+msgctxt "#32057"
+msgid "Added to %s"
+msgstr "Tillagd i %s"
+
+msgctxt "#32058"
+msgid "Quality profile"
+msgstr "Kvalitetsprofil"
+
+msgctxt "#32059"
+msgid "Root folder"
+msgstr "Rotmapp"
+
+msgctxt "#32060"
+msgid "Search when added"
+msgstr "Sök när den läggs till"
+
+msgctxt "#32061"
+msgid "Could not add to %s"
+msgstr "Kunde inte lägga till i %s"
+
+msgctxt "#32062"
+msgid "%s free"
+msgstr "%s ledigt"
+
+msgctxt "#32063"
+msgid "Downloaded"
+msgstr "Nedladdad"
+
+msgctxt "#32064"
+msgid "Wanted"
+msgstr "Önskad"
+
+msgctxt "#32065"
+msgid "Not monitored"
+msgstr "Inte bevakad"
+
+msgctxt "#32066"
+msgid "Titles you add from a person page or with the Add movie / Add TV show context items get this profile. OK lists the app's profiles."
+msgstr "Titlar du lägger till från en personsida eller med Lägg till film / Lägg till tv-serie i snabbmenyn får den här profilen. OK visar appens profiler."
+
+msgctxt "#32067"
+msgid "Where titles you add are saved. OK lists the app's root folders and their free space."
+msgstr "Var titlar du lägger till sparas. OK visar appens rotmappar och ledigt utrymme."
+
+msgctxt "#32068"
+msgid "Start looking for a title as soon as it is added."
+msgstr "Börja söka efter en titel så fort den lagts till."
+
+msgctxt "#32069"
+msgid "The search starts at once."
+msgstr "Sökningen startar direkt."

@@ -207,3 +207,71 @@ msgstr "季終"
 msgctxt "#32052"
 msgid "Series finale"
 msgstr "劇終"
+
+msgctxt "#32053"
+msgid "Add movie"
+msgstr "新增電影"
+
+msgctxt "#32054"
+msgid "Add TV show"
+msgstr "新增影集"
+
+msgctxt "#32055"
+msgid "Already in %s"
+msgstr "已在 %s 中"
+
+msgctxt "#32056"
+msgid "Added to %s, searching"
+msgstr "已新增到 %s，正在搜尋"
+
+msgctxt "#32057"
+msgid "Added to %s"
+msgstr "已新增到 %s"
+
+msgctxt "#32058"
+msgid "Quality profile"
+msgstr "品質設定檔"
+
+msgctxt "#32059"
+msgid "Root folder"
+msgstr "根資料夾"
+
+msgctxt "#32060"
+msgid "Search when added"
+msgstr "新增時搜尋"
+
+msgctxt "#32061"
+msgid "Could not add to %s"
+msgstr "無法新增到 %s"
+
+msgctxt "#32062"
+msgid "%s free"
+msgstr "可用 %s"
+
+msgctxt "#32063"
+msgid "Downloaded"
+msgstr "已下載"
+
+msgctxt "#32064"
+msgid "Wanted"
+msgstr "待取得"
+
+msgctxt "#32065"
+msgid "Not monitored"
+msgstr "未監控"
+
+msgctxt "#32066"
+msgid "Titles you add from a person page or with the Add movie / Add TV show context items get this profile. OK lists the app's profiles."
+msgstr "從人物頁面或右鍵選單的「新增電影 / 新增影集」新增的作品使用此設定檔。按 OK 列出應用程式的設定檔。"
+
+msgctxt "#32067"
+msgid "Where titles you add are saved. OK lists the app's root folders and their free space."
+msgstr "新增的作品儲存的位置。按 OK 列出應用程式的根資料夾及可用空間。"
+
+msgctxt "#32068"
+msgid "Start looking for a title as soon as it is added."
+msgstr "作品新增後立即開始搜尋。"
+
+msgctxt "#32069"
+msgid "The search starts at once."
+msgstr "搜尋會立即開始。"

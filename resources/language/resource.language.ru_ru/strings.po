@@ -207,3 +207,71 @@ msgstr "Финал сезона"
 msgctxt "#32052"
 msgid "Series finale"
 msgstr "Финал сериала"
+
+msgctxt "#32053"
+msgid "Add movie"
+msgstr "Добавить фильм"
+
+msgctxt "#32054"
+msgid "Add TV show"
+msgstr "Добавить сериал"
+
+msgctxt "#32055"
+msgid "Already in %s"
+msgstr "Уже в %s"
+
+msgctxt "#32056"
+msgid "Added to %s, searching"
+msgstr "Добавлено в %s, идёт поиск"
+
+msgctxt "#32057"
+msgid "Added to %s"
+msgstr "Добавлено в %s"
+
+msgctxt "#32058"
+msgid "Quality profile"
+msgstr "Профиль качества"
+
+msgctxt "#32059"
+msgid "Root folder"
+msgstr "Корневая папка"
+
+msgctxt "#32060"
+msgid "Search when added"
+msgstr "Искать при добавлении"
+
+msgctxt "#32061"
+msgid "Could not add to %s"
+msgstr "Не удалось добавить в %s"
+
+msgctxt "#32062"
+msgid "%s free"
+msgstr "свободно %s"
+
+msgctxt "#32063"
+msgid "Downloaded"
+msgstr "Загружено"
+
+msgctxt "#32064"
+msgid "Wanted"
+msgstr "Разыскивается"
+
+msgctxt "#32065"
+msgid "Not monitored"
+msgstr "Не отслеживается"
+
+msgctxt "#32066"
+msgid "Titles you add from a person page or with the Add movie / Add TV show context items get this profile. OK lists the app's profiles."
+msgstr "Названия, добавленные со страницы человека или пунктами «Добавить фильм» / «Добавить сериал» контекстного меню, получают этот профиль. OK показывает профили приложения."
+
+msgctxt "#32067"
+msgid "Where titles you add are saved. OK lists the app's root folders and their free space."
+msgstr "Куда сохраняются добавленные названия. OK показывает корневые папки приложения и свободное место."
+
+msgctxt "#32068"
+msgid "Start looking for a title as soon as it is added."
+msgstr "Начинать поиск названия сразу после добавления."
+
+msgctxt "#32069"
+msgid "The search starts at once."
+msgstr "Поиск начнётся сразу."

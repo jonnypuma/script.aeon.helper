@@ -64,6 +64,7 @@ The helper has no window of its own; it feeds the skin. Click a picture for the 
 | `planner,<command>` | Moves in the Planner window (`plannerwin.py`) |
 | `chapthumbs` | Chapters dialog: pictures for each chapter and bookmark cropped from the Trickplay sprites next to the video (`chapterwin.py`) |
 | `trailer,<command>` | Find and play the trailer of the focused item |
+| `arradd,add,<movie\|tv>,<tmdb>[,<title>]`, `arradd,search,<movie\|tv>`, `arradd,pick,<radarr\|sonarr>,<profile\|root>` | Add a film to Radarr or a show to Sonarr: from a person page's wall, from a typed search, and the settings' quality profile / root folder lists (`arradd.py`) |
 | `albumview` | From the music player controls to the playing album |
 | `focusstrip,<n>`, `lyrics`, `ctx`, `rescan`, `tvgroup`, `review`, `android` | Smaller jobs of the skin's buttons |
 
@@ -77,8 +78,9 @@ The helper has no window of its own; it feeds the skin. Click a picture for the 
 
 ### Context menu (`context.py`)
 
-Refresh information, Update library, Clean library and Take screenshot. Order and on / off are set in the skin under
-Skin settings > Context menu.
+Refresh information, Update library, Clean library, Take screenshot, and Add movie (film library) / Add TV show (TV
+show library), which show once Radarr or Sonarr is set up under Planner sources. Order and on / off are set in the
+skin under Skin settings > Context menu.
 
 ## Files
 

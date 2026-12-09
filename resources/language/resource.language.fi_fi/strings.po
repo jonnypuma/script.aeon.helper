@@ -207,3 +207,71 @@ msgstr "Kauden finaali"
 msgctxt "#32052"
 msgid "Series finale"
 msgstr "Sarjan finaali"
+
+msgctxt "#32053"
+msgid "Add movie"
+msgstr "Lisää elokuva"
+
+msgctxt "#32054"
+msgid "Add TV show"
+msgstr "Lisää TV-sarja"
+
+msgctxt "#32055"
+msgid "Already in %s"
+msgstr "Jo palvelussa %s"
+
+msgctxt "#32056"
+msgid "Added to %s, searching"
+msgstr "Lisätty palveluun %s, haetaan"
+
+msgctxt "#32057"
+msgid "Added to %s"
+msgstr "Lisätty palveluun %s"
+
+msgctxt "#32058"
+msgid "Quality profile"
+msgstr "Laatuprofiili"
+
+msgctxt "#32059"
+msgid "Root folder"
+msgstr "Juurikansio"
+
+msgctxt "#32060"
+msgid "Search when added"
+msgstr "Hae lisättäessä"
+
+msgctxt "#32061"
+msgid "Could not add to %s"
+msgstr "Lisäys palveluun %s epäonnistui"
+
+msgctxt "#32062"
+msgid "%s free"
+msgstr "%s vapaana"
+
+msgctxt "#32063"
+msgid "Downloaded"
+msgstr "Ladattu"
+
+msgctxt "#32064"
+msgid "Wanted"
+msgstr "Haluttu"
+
+msgctxt "#32065"
+msgid "Not monitored"
+msgstr "Ei seurannassa"
+
+msgctxt "#32066"
+msgid "Titles you add from a person page or with the Add movie / Add TV show context items get this profile. OK lists the app's profiles."
+msgstr "Henkilösivulta tai kontekstivalikon kohdilla Lisää elokuva / Lisää TV-sarja lisätyt nimikkeet saavat tämän profiilin. OK näyttää sovelluksen profiilit."
+
+msgctxt "#32067"
+msgid "Where titles you add are saved. OK lists the app's root folders and their free space."
+msgstr "Minne lisätyt nimikkeet tallennetaan. OK näyttää sovelluksen juurikansiot ja niiden vapaan tilan."
+
+msgctxt "#32068"
+msgid "Start looking for a title as soon as it is added."
+msgstr "Aloita nimikkeen haku heti, kun se on lisätty."
+
+msgctxt "#32069"
+msgid "The search starts at once."
+msgstr "Haku alkaa heti."

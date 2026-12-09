@@ -3,6 +3,20 @@
 The helper is released together with the skin. Each version below names the skin version it came with. The skin's
 `CHANGELOG.md` tells the whole story of each feature. Versions not listed here have no note of their own there.
 
+## 0.3.143
+
+- Skin 0.57.8: add a film to Radarr or a show to Sonarr (`arradd.py`, `resources/lib/arrlink.py`). OK on a title of
+  a person page's wall asks "Add movie?" / "Add TV show?" with where it goes (app, quality profile, root folder);
+  Add adds it and starts the search. A title the app has already gets a note instead ("Already in Radarr ·
+  Downloaded"), one the app does not know a note with its name ("Sonarr · No results found": Sonarr knows the shows
+  of TheTVDB only). Two new context items, Add movie in the film library and Add TV show in the TV show library
+  (each once that app's address and key are set): type a name, pick from the app's results with posters, then the
+  same question. Planner sources gets Quality profile and Root folder per app (OK lists the app's own, folders with
+  their free space; asked at the first add when empty) and Search when added (on). The context items are now five
+  per place (`ctxmenu.py`): an order set before keeps its four and puts Add last. The person page's wall items carry
+  their TMDb id (`aeon.pp.tmdb`).
+  A Sonarr title that already ends in its year is not given the year twice.
+
 ## 0.3.142
 
 - Skin 0.57.7: the person page is ready much sooner for big careers (box, Samuel L. Jackson, 96 library titles:

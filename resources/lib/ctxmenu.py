@@ -73,13 +73,16 @@ def library_for(dbtype, in_music, in_videos):
 # ---- order and switches of the context items (Skin settings > Context menu) -------------------------------------
 # Kodi lists an add-on's context items in addon.xml order, and that order cannot change at run time. So addon.xml has
 # every item at every place (4 x 4): the one shown at place n is the item named by Skin.String(aeon.ctx.pos<n>).
-ACTIONS = ('refresh', 'update', 'clean', 'shot')          # default order (all four strings empty)
+ACTIONS = ('refresh', 'update', 'clean', 'shot', 'arradd')    # default order (all strings empty)
+OLD_FOUR = ('refresh', 'update', 'clean', 'shot')            # before 0.3.143 (arradd came 5th)
 # string ids of the labels (resources/language/.../strings.po: Refresh information, Update library, Clean library,
 # Take screenshot); Kodi translates a numeric <label> of a context item from the add-on's own strings
 LABELS = {'refresh': 32000, 'update': 32001, 'clean': 32002, 'shot': 32003}
+# arradd is two items at each place: Add movie in the film library, Add TV show in the TV show library
+ARR = (('movie', 32053, 'Container.Content(movies)', 'radarr'), ('tv', 32054, 'Container.Content(tvshows)', 'sonarr'))
 # switch per item: (skin bool, True when the bool means "off")
 SWITCH = {'refresh': ('aeon.ctx.refresh', False), 'update': ('aeon.ctx.update', False),
-          'clean': ('aeon.ctx.clean', False), 'shot': ('aeon.ctx.noshot', True)}
+          'clean': ('aeon.ctx.clean', False), 'shot': ('aeon.ctx.noshot', True), 'arradd': ('aeon.ctx.noarr', True)}
 APPLIES = {
     'refresh': '!ListItem.IsParentFolder + Integer.IsGreater(ListItem.DBID,0) + [String.IsEqual(ListItem.DBType,movie) | '
                'String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,episode) | '
@@ -87,15 +90,20 @@ APPLIES = {
     'update': '[Window.IsActive(videos) | Window.IsActive(music) | Window.IsActive(home)]',
     'clean': '[Window.IsActive(videos) | Window.IsActive(music) | Window.IsActive(home)]',
     'shot': '',
+    'arradd': '',          # per kind: arr_applies()
 }
-FIRST_ROW = 9672          # the four rows of the settings page are 9672-9675
+ROWS = (9672, 9673, 9674, 9675, 9691)    # the settings page's rows, place 1-5 (9691: 0.57.8)
+FIRST_ROW = ROWS[0]
 
 
 def read_order(values):
-    """The four skin strings -> the order in use; anything that is not all four items once = the default."""
+    """The skin strings aeon.ctx.pos1-5 -> the order in use; anything that is not every item once = the default. An
+    order set before arradd came (four items, the fifth string empty) keeps its four and gets arradd last."""
     got = [(v or '').strip().lower() for v in values]
     if sorted(got) == sorted(ACTIONS):
         return got
+    if len(got) == len(ACTIONS) and sorted(got[:4]) == sorted(OLD_FOUR) and not got[4]:
+        return got[:4] + ['arradd']
     return list(ACTIONS)
 
 
@@ -113,8 +121,15 @@ def at_place(place, action):
     """Condition: place (1-4) holds action."""
     cond = 'String.IsEqual(Skin.String(aeon.ctx.pos%d),%s)' % (place, action)
     if ACTIONS[place - 1] == action:
-        cond = '[%s | String.IsEmpty(Skin.String(aeon.ctx.pos1))]' % cond
+        # all strings empty = the default order; place 5 is also empty in an order set before it came
+        cond = '[%s | String.IsEmpty(Skin.String(aeon.ctx.pos%d))]' % (cond, 1 if place <= len(OLD_FOUR) else place)
     return cond
+
+
+def arr_applies(content, app):
+    """Add movie / Add TV show: in that library, once the app's address and key are set (Planner sources)."""
+    return ('Window.IsActive(videos) + %s + !String.IsEmpty(Addon.SettingStr(script.aeon.helper,%s_url)) + '
+            '!String.IsEmpty(Addon.SettingStr(script.aeon.helper,%s_key))' % (content, app, app))
 
 
 def is_on(action):
@@ -127,6 +142,12 @@ def addon_items(indent='\t\t\t'):
     out = []
     for place in range(1, len(ACTIONS) + 1):
         for action in ACTIONS:
+            if action == 'arradd':
+                for kind, label, content, app in ARR:
+                    cond = ' + '.join((at_place(place, action), is_on(action), arr_applies(content, app)))
+                    out.append('%s<item library="context.py" args="%s,%d,%s">\n%s\t<label>%s</label>\n%s\t<visible>%s</visible>\n%s</item>'
+                               % (indent, action, place, kind, indent, label, indent, cond, indent))
+                continue
             cond = ' + '.join(c for c in (at_place(place, action), is_on(action), APPLIES[action]) if c)
             # Kodi keeps only one context item per script + arguments (the label and the condition do not count), so
             # the place goes into the arguments; context.py reads the first one

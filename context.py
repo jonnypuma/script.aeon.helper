@@ -4,7 +4,9 @@ Context menu (resources/lib/ctxmenu.py):
   refresh  Refresh information of a film, show, episode or music video, without opening its information page
   update   Update library (video or music, by where the menu was opened)
   clean    Clean library (asks first)
-  shot     Take screenshot (on by default)"""
+  shot     Take screenshot (on by default)
+  arradd   Add movie (film library) / Add TV show (TV show library): search through Radarr / Sonarr and add (arradd.py;
+           shows once that app's address and key are set, on by default)"""
 import json
 import sys
 
@@ -144,5 +146,10 @@ def screenshot():
 
 if __name__ == '__main__':
     # args="shot,4": Kodi may pass them split or as one string; the place only keeps the 16 items apart
-    action = sys.argv[1].split(',')[0].strip() if len(sys.argv) > 1 else ''
-    {'refresh': refresh, 'update': update, 'clean': clean, 'shot': screenshot}.get(action, lambda: None)()
+    parts = [p.strip() for p in ','.join(sys.argv[1:]).split(',')]
+    action = parts[0] if parts else ''
+    if action == 'arradd':                       # args="arradd,<place>,movie|tv"
+        import arradd
+        arradd.search(parts[2] if len(parts) > 2 else '')
+    else:
+        {'refresh': refresh, 'update': update, 'clean': clean, 'shot': screenshot}.get(action, lambda: None)()

@@ -344,7 +344,7 @@ def ctx(args):
     """Skin settings > Context menu: ctx,toggle,<place> switches the item at that place on / off; ctx,move,<-1|1>,<place>
     moves it, and the page's selection follows it."""
     from resources.lib import ctxmenu
-    order = ctxmenu.read_order([xbmc.getInfoLabel('Skin.String(aeon.ctx.pos%d)' % n) for n in range(1, 5)])
+    order = ctxmenu.read_order([xbmc.getInfoLabel('Skin.String(aeon.ctx.pos%d)' % n) for n in range(1, len(ctxmenu.ACTIONS) + 1)])
     try:
         place = int(args[-1])
     except ValueError:
@@ -365,7 +365,7 @@ def ctx(args):
             xbmc.executebuiltin('Skin.SetString(aeon.ctx.pos%d,%s)' % (n, action))
         home = xbmcgui.Window(10000)
         home.setProperty('aeon.ctxslot', str(place))
-        home.setProperty('aeon.ctxrow', str(ctxmenu.FIRST_ROW + place - 1))
+        home.setProperty('aeon.ctxrow', str(ctxmenu.ROWS[place - 1]))
 
 
 def wizard_menu(key):
@@ -845,6 +845,9 @@ def main(argv):
     elif argv[0] == 'arr':
         import arrfeed
         arrfeed.main()
+    elif argv[0] == 'arradd':                      # 0.3.143: add a film to Radarr / a show to Sonarr
+        import arradd
+        arradd.run(argv[1:])
     elif argv[0] == 'search' and len(argv) >= 2:
         import searchhist
         searchhist.run(argv[1])
