@@ -27,6 +27,7 @@ import musicbio
 import epcomb
 import focusart
 import wrapart
+import endpreload
 import setrow
 import guiread
 import artpickshape                 # 0.3.136: Choose art warns about a wrong shape
@@ -1585,6 +1586,7 @@ def run():
     player_sidecar = PlayerSidecar()
     focus_art = focusart.FocusArt()                # 0.3.108: the focused title's art at once in a big library
     wrap_art = wrapart.WrapArt()                   # 0.3.135: Showcase's wrapped-around posters at once
+    end_chips = endpreload.EndChips()              # 0.3.144: List view's last rows get their chips at once
     set_row = setrow.SetRow()                      # 0.3.109: the spotlight's set strip path (a Kodi 22 freeze)
     join_episodes = JoinEpisodes()
     studios = {}
@@ -1674,6 +1676,10 @@ def run():
             wrap_art.tick()
         except Exception as error:  # noqa: BLE001 - never stop the service for a poster
             xbmc.log('[script.aeon.helper] wrapart: %s' % error, xbmc.LOGWARNING)
+        try:
+            end_chips.tick()
+        except Exception as error:  # noqa: BLE001 - never stop the service for a chip
+            xbmc.log('[script.aeon.helper] endchips: %s' % error, xbmc.LOGWARNING)
         set_row.tick(time.time())
         join_episodes.tick()
         publish_studios(studios)

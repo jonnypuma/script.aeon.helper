@@ -3,6 +3,18 @@
 The helper is released together with the skin. Each version below names the skin version it came with. The skin's
 `CHANGELOG.md` tells the whole story of each feature. Versions not listed here have no note of their own there.
 
+## 0.3.144
+
+- Skin 0.58.0: the List view's last rows get their chips at once (`endpreload.py`, `resources/lib/endchips.py`).
+  While a Videos list of 300 rows or more shows the List view, the helper reads the DBType / DBID / path of the last
+  100 rows (and of 81 rows around a focus Kodi has not reached) over JSON-RPC, asks the library for the stream
+  details of the rows Kodi has not filled (one VideoLibrary.GetMovies / GetEpisodes call filtered by file name: 100
+  films in 0.9 s, where 100 detail calls took 16 s) and publishes `aeon.tail.<field>` and
+  `aeon.tail.<field>.<op>.<test>` path lists for the tests in the skin's `extras/endchips.json`, then turns
+  `aeon.tail.flip` over. Values follow Kodi 22's own rules (checked against 1,223 films Kodi had loaded: 1,222
+  the same; resolution brackets with 540 before 576, aspect names with 1.43 / 1.90 / 2.00, best audio by channels
+  then codec, codec names with a "/" passed over). An audio codec the skin has no test for is left to Kodi.
+
 ## 0.3.143
 
 - Skin 0.57.8: add a film to Radarr or a show to Sonarr (`arradd.py`, `resources/lib/arrlink.py`). OK on a title of
