@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """0.3.144 the List view's last rows get their chips at once (skin 0.58.0, resources/lib/endchips.py).
 
-While the Videos window shows the List view (fixedlist 510) of a big library list, this reads the DBID / DBType / path
+While the Videos window shows a library view (0.3.145: any view the skin lists in endchips.json) of a big list, this reads the DBID / DBType / path
 of the list's last ROWS rows (and, when the focus sits in a stretch Kodi has not reached yet, the rows around it)
 through JSON-RPC (Kodi's main thread, as guiread does), asks the library for the stream details of the rows that are
 still empty, and publishes one Window(Home) property per chip test the skin makes (extras/endchips.json): the paths of
@@ -17,7 +17,7 @@ import xbmcvfs
 
 from resources.lib import endchips
 
-LIST = 510
+LIST = 510                    # skins without a "views" list in endchips.json (skin 0.58.0-0.58.3: the List view)
 FLIP = 'aeon.tail.flip'          # skin 0.58.0: the List view's item layout swaps on it (endchips_0580.py)
 MIN_ITEMS = 300               # Kodi fills a list of 300 films in about 2 s
 AROUND = 40                   # rows read either side of a focus Kodi has not reached
@@ -49,14 +49,24 @@ def file_name(path):
     return path.replace(chr(92), '/').rstrip('/').rsplit('/', 1)[-1]
 
 
-def tests():
-    """the skin's chip tests, from special://skin/extras/endchips.json ([] when the skin has none)"""
+def skin_file():
+    """special://skin/extras/endchips.json: {'tests': [...], 'views': [list ids]} ({} when the skin has none)"""
     path = xbmcvfs.translatePath('special://skin/extras/endchips.json')
     try:
         with open(path, encoding='utf-8') as f:
-            return [tuple(t) for t in json.load(f).get('tests') or []]
+            return json.load(f) or {}
     except Exception:
-        return []
+        return {}
+
+
+def tests():
+    """the skin's chip tests ([] when the skin has none)"""
+    return [tuple(t) for t in skin_file().get('tests') or []]
+
+
+def views():
+    """0.3.145 (skin 0.58.4): the library views' list ids; every view, not only the List view (user 2026-12-10)"""
+    return [int(v) for v in skin_file().get('views') or [LIST]]
 
 
 def wanted(total, focus, focus_loaded, rows=endchips.ROWS, around=AROUND):
@@ -74,6 +84,8 @@ class EndChips(object):
         self.published = set()    # Home property names set now
         self.values = {}          # what they hold
         self.tests = None
+        self.views = None
+        self.list = LIST
         self.lock = threading.Lock()
         self.want = None
         self.worker = None
@@ -107,10 +119,10 @@ class EndChips(object):
         out = []
         for start in range(0, len(places), 60):
             chunk = places[start:start + 60]
-            names = ['Container(%d).ListItemAbsolute(%d).%s' % (LIST, i, f) for i in chunk for f in fields]
+            names = ['Container(%d).ListItemAbsolute(%d).%s' % (self.list, i, f) for i in chunk for f in fields]
             got = rpc('XBMC.GetInfoLabels', {'labels': names})
             for i in chunk:
-                v = [got.get('Container(%d).ListItemAbsolute(%d).%s' % (LIST, i, f), '') for f in fields]
+                v = [got.get('Container(%d).ListItemAbsolute(%d).%s' % (self.list, i, f), '') for f in fields]
                 out.append((v[0], v[1], v[2], bool(v[3])))
         return out
 
@@ -175,11 +187,17 @@ class EndChips(object):
                 self.clear()
             self.key = None
             return
-        if not (xbmc.getCondVisibility('Window.IsActive(videos)') and xbmc.getCondVisibility('Control.IsVisible(%d)' % LIST)):
+        if not xbmc.getCondVisibility('Window.IsActive(videos)'):
             return                            # a dialog over the list: keep what is published
+        if self.views is None:
+            self.views = views()
+        shown = [v for v in self.views if xbmc.getCondVisibility('Control.IsVisible(%d)' % v)]
+        if not shown:
+            return
+        self.list = shown[0]
         try:
-            total = int(xbmc.getInfoLabel('Container(%d).NumItems' % LIST) or 0)
-            focus = int(xbmc.getInfoLabel('Container(%d).CurrentItem' % LIST) or 0) - 1
+            total = int(xbmc.getInfoLabel('Container(%d).NumItems' % self.list) or 0)
+            focus = int(xbmc.getInfoLabel('Container(%d).CurrentItem' % self.list) or 0) - 1
         except ValueError:
             return
         if total < MIN_ITEMS:
@@ -191,11 +209,11 @@ class EndChips(object):
             self.tests = tests()
         if not self.tests:
             return
-        focus_loaded = bool(rpc('XBMC.GetInfoLabels', {'labels': ['Container(%d).ListItem.VideoResolution' % LIST,
-                                                                  'Container(%d).ListItem.DBID' % LIST]})
-                            .get('Container(%d).ListItem.VideoResolution' % LIST))
+        focus_loaded = bool(rpc('XBMC.GetInfoLabels', {'labels': ['Container(%d).ListItem.VideoResolution' % self.list,
+                                                                  'Container(%d).ListItem.DBID' % self.list]})
+                            .get('Container(%d).ListItem.VideoResolution' % self.list))
         block = -1 if focus_loaded else focus // AROUND
-        key = (xbmc.getInfoLabel('Container.FolderPath'), total, xbmc.getInfoLabel('Container.SortMethod'),
+        key = (self.list, xbmc.getInfoLabel('Container.FolderPath'), total, xbmc.getInfoLabel('Container.SortMethod'),
                xbmc.getInfoLabel('Container.SortOrder'), block)
         if key == self.key:
             return

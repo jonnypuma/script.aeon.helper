@@ -3,6 +3,12 @@
 The helper is released together with the skin. Each version below names the skin version it came with. The skin's
 `CHANGELOG.md` tells the whole story of each feature. Versions not listed here have no note of their own there.
 
+## 0.3.145
+
+- Skin 0.58.4: end-of-list chips in every library view, not only the List view. The skin's `extras/endchips.json`
+  now lists the views' list ids (`views`); `endpreload.py` reads the one on screen. Skins without that list keep the
+  List view (510).
+
 ## 0.3.144
 
 - Skin 0.58.0: the List view's last rows get their chips at once (`endpreload.py`, `resources/lib/endchips.py`).
