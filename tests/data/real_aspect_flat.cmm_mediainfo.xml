@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mediainfo version="1">
+  <file>
+    <name>Flat Film (2020).mkv</name>
+    <size>219241720</size>
+    <container>MKV</container>
+    <duration_seconds>120</duration_seconds>
+    <bitrate_mbps>14.62</bitrate_mbps>
+    <video_codec>H.264</video_codec>
+    <video_profile>Constrained Baseline</video_profile>
+    <width>1920</width>
+    <height>1080</height>
+    <resolution>1080p</resolution>
+    <fps>24.0</fps>
+    <aspect_ratio>1.78</aspect_ratio>
+    <bit_depth>8</bit_depth>
+    <hdr_format>sdr</hdr_format>
+    <is_hybrid>false</is_hybrid>
+    <is_3d>false</is_3d>
+    <chapters>0</chapters>
+    <real_aspect>1.78</real_aspect>
+    <crop_width>1920</crop_width>
+    <crop_height>1080</crop_height>
+  </file>
+  <audio_tracks />
+  <subtitle_tracks />
+  <external_subtitles />
+</mediainfo>

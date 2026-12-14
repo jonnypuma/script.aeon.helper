@@ -3,6 +3,14 @@
 The helper is released together with the skin. Each version below names the skin version it came with. The skin's
 `CHANGELOG.md` tells the whole story of each feature. Versions not listed here have no note of their own there.
 
+## 0.3.147
+- Skin 0.58.10: reads Curator's `<real_aspect>` / `<real_aspect_alt>` from the `.cmm_mediainfo.xml` sidecar and
+  publishes the real aspect ratio in Kodi's names as `aeon.mi.aspect` ("2.40", or "2.40 / 1.90" for IMAX) and
+  `aeon.mi.aspect.main` (the main ratio, for the row chips), then flips `aeon.tail.flip` so the focused list row is
+  laid out again with it.
+- A sidecar read more than 10 minutes ago is read again (in the background) when its item comes back into focus, so a
+  ratio or other value changed in Curator shows without restarting Kodi.
+
 ## 0.3.146
 
 - Skin 0.58.9: a Home spotlight logo whose file is gone but that Kodi still has in its texture cache counts as there,

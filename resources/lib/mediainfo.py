@@ -8,6 +8,11 @@ Window(Home) properties aeon.mi.* the skin shows (strings, '' when unknown)."""
 import re
 import xml.etree.ElementTree as ET
 
+try:                                    # in Kodi: resources.lib.mediainfo
+    from . import endchips
+except ImportError:                     # the tests put resources/lib on the path
+    import endchips
+
 CURATOR = 'Curator Media Manager'
 TMM = 'tinyMediaManager'
 
@@ -137,6 +142,8 @@ def _cmm(root):
                 'hdr10+': 'HDR10+', 'hdr10plus': 'HDR10+', 'hlg': 'HLG', 'sdr': ''}.get(hdr, hdr.upper() if hdr else ''),
         'hybrid': _txt(f, 'is_hybrid').lower() == 'true', 'three_d': _txt(f, 'is_3d').lower() == 'true',
         'chapters': _num(_txt(f, 'chapters'), int) or 0,
+        # 0.3.147 Curator 5.1.6: the ratio of the picture without black bars (Kodi only knows the encoded frame's)
+        'real_aspect': _num(_txt(f, 'real_aspect')) or 0, 'real_aspect_alt': _num(_txt(f, 'real_aspect_alt')) or 0,
         'audio': [], 'subs': [],
     }
     for t in root.findall('audio_tracks/track'):
@@ -307,4 +314,13 @@ def props(info, language=lambda code: code):
         # 0.3.130: the Frame rate / Bit depth chips
         'fps': ('%g fps' % round(info['fps'], 3)) if info.get('fps') else '',
         'bitdepth': ('%d-bit' % info['bitdepth']) if info.get('bitdepth') else '',
+        # 0.3.147 the real aspect ratio in Kodi's names (2.39 -> 2.40); an IMAX film that switches: "2.40 / 1.90"
+        'aspect': _aspect(info),
+        'aspect.main': endchips.aspect(info.get('real_aspect')),     # the fixed-width row chips: the main ratio only
     }
+
+
+def _aspect(info):
+    main = endchips.aspect(info.get('real_aspect'))
+    alt = endchips.aspect(info.get('real_aspect_alt')) if main else ''
+    return main + (' / ' + alt if alt and alt != main else '')

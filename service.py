@@ -1212,7 +1212,7 @@ class MediaInfoSidecar(object):
     tinyMediaManager's <name>-mediainfo.xml) is read once in a thread and remembered; aeon.mi.<key> holds what it says
     and aeon.mi.path the file it belongs to (the skin shows the values only while that is ListItem.FileNameAndPath)."""
     KEYS = ('from', 'source', 'format', 'vsource', 'vcodec', 'edition', 'res', 'hdr', '3d', 'video', 'container', 'size', 'bitrate', 'audio', 'audio.count',
-            'audio.list', 'commentary', 'subs.count', 'subs.langs', 'sdh', 'chapters', 'fps', 'bitdepth')
+            'audio.list', 'commentary', 'subs.count', 'subs.langs', 'sdh', 'chapters', 'fps', 'bitdepth', 'aspect', 'aspect.main')
     TYPES = ('movie', 'episode', 'musicvideo')
 
     def __init__(self):
@@ -1220,6 +1220,7 @@ class MediaInfoSidecar(object):
         self.known = {}
         self.busy = set()
         self.versions = {}                     # 0.3.127 path -> Kodi's version name (kodi_edition)
+        self.when = {}                         # 0.3.147 path -> time read (a ratio typed in Curator shows without a restart)
 
     def publish(self, path, values):
         home = xbmcgui.Window(10000)
@@ -1228,6 +1229,10 @@ class MediaInfoSidecar(object):
         for key in self.KEYS:
             home.setProperty('aeon.mi.' + key, values.get(key, '') if values else '')
         home.setProperty('aeon.mi.path', path if values else '')
+        if values and values.get('aspect'):
+            # 0.3.147 a list row's label is read only when the row is laid out, so the focused row would keep Kodi's
+            # ratio: flip the property the endchips item layouts swap on, the list lays its rows out again
+            home.setProperty('aeon.tail.flip', '' if home.getProperty('aeon.tail.flip') else '1')
 
     @staticmethod
     def language(code):
@@ -1255,7 +1260,9 @@ class MediaInfoSidecar(object):
             xbmc.log('[script.aeon.helper] mediainfo sidecar: %s' % error, xbmc.LOGDEBUG)
         if len(self.known) > 400:
             self.known.clear()
+            self.when.clear()
         self.known[path] = values
+        self.when[path] = time.time()
         self.busy.discard(path)
         if self.seen == path:
             self.publish(path, values)
@@ -1263,6 +1270,7 @@ class MediaInfoSidecar(object):
     # 0.3.114: on Home the spotlight's item is in a list that never has focus (Aeon_Home: 9441 the big spotlight,
     # 9421-9423 the section spotlights); the sidecar of the one shown there is read when the focused item is no video
     SPOTS = (9441, 9421, 9422, 9423)
+    STALE = 600                                # 0.3.147 seconds before a remembered sidecar is read again
 
     def focused(self):
         """(prefix) of the item whose sidecar the skin can show now: the focused list item, else a Home spotlight's"""
@@ -1292,9 +1300,12 @@ class MediaInfoSidecar(object):
             self.versions[path] = kodi_edition(xbmc.getInfoLabel(pfx + 'VideoVersionName'))
         if path in self.known:
             self.publish(path, self.known[path])
-        elif path and path not in self.busy:
-            self.busy.add(path)
-            threading.Thread(target=self.read, args=(path,)).start()
+            if time.time() - self.when.get(path, 0) < self.STALE or path in self.busy:
+                return
+        elif not path or path in self.busy:
+            return
+        self.busy.add(path)                    # new, or read more than STALE ago: (again) in a thread
+        threading.Thread(target=self.read, args=(path,)).start()
 
 class PlayerSidecar(object):
     """0.3.114 the video playing: its Dolby Vision profile (aeon.pf.dvp, "P8.1") and its mediainfo sidecar

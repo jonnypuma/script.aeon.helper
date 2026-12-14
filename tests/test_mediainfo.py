@@ -184,3 +184,29 @@ class ContainerNameTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class RealAspectTest(unittest.TestCase):
+    """0.3.147: Curator 5.1.6 <real_aspect> / <real_aspect_alt> (samples Curator sent, synthetic clips)"""
+    @staticmethod
+    def sample(name):
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'real_aspect_%s.cmm_mediainfo.xml' % name)
+        with open(path, encoding='utf-8') as f:
+            return mi.props(mi.parse('cmm', f.read()))
+
+    def test_scope_in_a_16_9_frame(self):
+        self.assertEqual(self.sample('scope')['aspect'], '2.40')
+
+    def test_imax_switches(self):
+        self.assertEqual(self.sample('imax')['aspect'], '2.40 / 1.90')
+        self.assertEqual(self.sample('imax')['aspect.main'], '2.40')
+
+    def test_flat_is_measured_too(self):
+        self.assertEqual(self.sample('flat')['aspect'], '1.78')
+
+    def test_not_measured_keeps_kodi(self):
+        info = mi.parse('cmm', '<mediainfo version="1"><file><name>a.mkv</name><width>1920</width><height>1080</height></file></mediainfo>')
+        self.assertEqual(mi.props(info)['aspect'], '')
+
+    def test_alt_same_name_dropped(self):
+        self.assertEqual(mi._aspect({'real_aspect': 2.39, 'real_aspect_alt': 2.41}), '2.40')
