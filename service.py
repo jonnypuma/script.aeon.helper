@@ -679,6 +679,17 @@ def publish_track_counts(cache, shown):
             home.setProperty(name, value)
 
 
+def logo_cached(url):
+    """0.3.146: Kodi still draws a logo whose file is gone while its texture cache holds it, so such a logo counts as
+    there (the title showed on top of it, skin 0.58.9)."""
+    try:
+        res = rpc('Textures.GetTextures', {'filter': {'field': 'url', 'operator': 'is', 'value': url},
+                                           'properties': ['cachedurl']})
+        return bool((res.get('result') or {}).get('textures'))
+    except Exception:
+        return False
+
+
 def publish_spot_logo(state):
     """Home spotlight (skin 0.34.0): when the library names a clearlogo file that is no longer there, the skin drew an
     empty logo box and no title. The logo of the item on screen is looked for once (in a thread; NFS can be slow) and
@@ -705,7 +716,7 @@ def publish_spot_logo(state):
                     from urllib.parse import unquote
                     real = unquote(real[8:]).rstrip('/')
                 try:
-                    known[target] = bool(xbmcvfs.exists(real))
+                    known[target] = bool(xbmcvfs.exists(real)) or logo_cached(real)
                 except Exception:                 # cannot tell: leave the logo
                     known[target] = True
                 finally:

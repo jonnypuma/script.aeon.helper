@@ -3,6 +3,11 @@
 The helper is released together with the skin. Each version below names the skin version it came with. The skin's
 `CHANGELOG.md` tells the whole story of each feature. Versions not listed here have no note of their own there.
 
+## 0.3.146
+
+- Skin 0.58.9: a Home spotlight logo whose file is gone but that Kodi still has in its texture cache counts as there,
+  so the title no longer shows on top of it.
+
 ## 0.3.145
 
 - Skin 0.58.4: end-of-list chips in every library view, not only the List view. The skin's `extras/endchips.json`
