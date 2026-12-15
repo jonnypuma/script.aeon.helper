@@ -3,6 +3,14 @@
 The helper is released together with the skin. Each version below names the skin version it came with. The skin's
 `CHANGELOG.md` tells the whole story of each feature. Versions not listed here have no note of their own there.
 
+## 0.3.148
+- Skin 0.58.11: `RunScript(script.aeon.helper,person,player)` opens the person page from the cast row of the
+  information screen during playback (list 9504); the show or film comes from the item playing.
+- `playerfacts` also publishes `aeon.pf.seasonpos`, the row of the episode playing in its season list, so the File and
+  season page opens on it.
+- The season list only fills once its page shows, so on the first visit `playerfacts` waits (while the information
+  screen is open) until it has its rows, finds the episode playing by its library id and moves the selection there.
+
 ## 0.3.147
 - Skin 0.58.10: reads Curator's `<real_aspect>` / `<real_aspect_alt>` from the `.cmm_mediainfo.xml` sidecar and
   publishes the real aspect ratio in Kodi's names as `aeon.mi.aspect` ("2.40", or "2.40 / 1.90" for IMAX) and

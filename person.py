@@ -15,6 +15,7 @@ which took about 20 s on a MySQL library. Sets and add-on items keep Kodi's row 
 plugin://script.aeon.helper/?info=person&part=lib|axis|wall|pics&id=<tmdb id>&t=<token> (plugin.py reads the file this
 writes). Other commands:
   RunScript(script.aeon.helper,person,open,<movie|tvshow>,<dbid>)   a library title of the page: its information page
+  RunScript(script.aeon.helper,person,player)                       cast row 9504 of the playback information screen
   RunScript(script.aeon.helper,person,bio)                          the whole biography (text viewer)
   RunScript(script.aeon.helper,person,test,<name>[,movie|tv,<tmdb>])  build the data only (tests)
 Facts (birthday, place, ...) and credits come from TMDb Helper's own cache, read only (ItemDetails.db), after its
@@ -215,13 +216,34 @@ def find_person(ctx):
     return pd.person_from_list(found, ctx['name']) or (pd.tmdb_id_of(found[0].get('file')) if found else 0)
 
 
-def from_cast(search=True):
+def player_context():
+    """0.3.148 (skin 0.58.11): the cast row of the information screen during playback (list 9504 of fullscreeninfo);
+    the title is the playing item, not a ListItem."""
+    got = labels(['Container(9504).ListItem.Label', 'Container(9504).ListItem.Label2',
+                  'Container(9504).ListItem.Art(thumb)', 'Player.Art(fanart)', 'Player.Art(tvshow.fanart)'])
+    item = (rpc('Player.GetItem', {'playerid': 1, 'properties': ['tvshowid', 'uniqueid']}) or {}).get('item') or {}
+    kind = item.get('type') or ''
+    tmdb = str((item.get('uniqueid') or {}).get('tmdb') or '')
+    if kind == 'episode':
+        tmdb = ''
+        if int(item.get('tvshowid') or -1) > 0:
+            show = rpc('VideoLibrary.GetTVShowDetails', {'tvshowid': int(item['tvshowid']),
+                                                         'properties': ['uniqueid']}).get('tvshowdetails') or {}
+            tmdb = str((show.get('uniqueid') or {}).get('tmdb') or '')
+    return {'name': got.get('Container(9504).ListItem.Label') or '',
+            'role': got.get('Container(9504).ListItem.Label2') or '',
+            'thumb': got.get('Container(9504).ListItem.Art(thumb)') or '',
+            'kind': 'movie' if kind == 'movie' else ('tv' if kind in ('tvshow', 'season', 'episode') else ''),
+            'tmdb': tmdb, 'fanart': got.get('Player.Art(fanart)') or got.get('Player.Art(tvshow.fanart)') or ''}
+
+
+def from_cast(search=True, player=False):
     """search: Kodi's own cast search ran first (list 50 of Kodi); False for the skin's own cast row of library titles
     (0.3.141, skin 0.57.7: person,pick), whose OK runs no search at all."""
     if search and not close_search():
         log('the information page did not come back on top')
         return
-    ctx = context()
+    ctx = player_context() if player else context()
     if not ctx['name']:
         return
     folder()                                   # its empty folder, for the lists while loading
@@ -602,6 +624,8 @@ def run(argv):
         from_cast()
     elif cmd == 'pick':
         from_cast(search=False)
+    elif cmd == 'player':                      # the cast row of the information screen during playback
+        from_cast(search=False, player=True)
     elif cmd == 'open' and len(argv) > 2:
         open_item(argv[1], argv[2])
     elif cmd == 'bio':
