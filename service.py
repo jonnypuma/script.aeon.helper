@@ -20,6 +20,7 @@ import menufile
 import nextaired
 import searchhist
 import searchwin
+import ratecard                      # 0.3.149: the rating card after a film or a season (skin 0.59.0)
 import smoothprog
 import timeleft
 import addonart
@@ -885,6 +886,16 @@ class HomePreload(object):
         self.next_check = 0
         self.checked = set()
 
+    HOME = 'Window.IsActive(home) + !String.IsEmpty(Container(9000).ListItem.Label2) + !Player.HasVideo'
+
+    def readable(self):
+        """asked on Kodi's main thread each time: guiread keeps a list label for a whole service tick, and before the
+        service loop runs there are no ticks"""
+        try:
+            return bool(rpc('XBMC.GetInfoBooleans', {'booleans': [self.HOME]}).get('result', {}).get(self.HOME))
+        except Exception:  # noqa: BLE001 - Kodi stops
+            return False
+
     def loaded(self, strip, node):
         if xbmc.getCondVisibility('Container(%d).IsUpdating | Container(%d).IsUpdating' % (node, strip)):
             self.quiet = 0
@@ -905,8 +916,9 @@ class HomePreload(object):
             return
         # Container(id) reads the window that has the focus: a dialog over Home (CoreELEC's release notes after an
         # update are not even modal) has none of these lists, so Home's menu list must be readable
-        if not xbmc.getCondVisibility('Window.IsActive(home) + Integer.IsGreater(Container(9000).NumItems,0) + '
-                                      '!Player.HasVideo'):
+        # 0.3.149: by the menu's focused item, not NumItems: the yes/no dialog has a button group 9000 that answers with
+        # its number of buttons, so rows under "CoreELEC Update" were taken for empty and marked as in
+        if not self.readable():
             self.since = now             # the wait counts only while the lists can load and be read
             self.quiet = 0
             return
@@ -932,6 +944,52 @@ class HomePreload(object):
             return
         self.done = True
         home.setProperty('aeon.pl.done', '1')   # skin 0.56.20: the start-up splash's Home rows step
+
+    def follow(self, monitor, token):
+        """0.3.149 (skin 0.59.0): a thread of its own from the helper's first moment. As a step of the service loop it
+        waited for all of the helper's start-up work: on the CoreELEC box the first row began to load 44-49 s after
+        Kodi had started. The skin arms the rows itself now (timer aeonhomechain); this marks the ones that are in and
+        arms what the skin did not."""
+        while not self.done and not monitor.abortRequested():
+            if xbmcgui.Window(10000).getProperty('aeon.helper.token') != token:
+                return
+            try:
+                self.tick()
+            except Exception as error:  # noqa: BLE001 - the splash has its own time limit
+                xbmc.log('[script.aeon.helper] Home rows: %s' % error, xbmc.LOGWARNING)
+                return
+            xbmc.sleep(250)
+
+    @classmethod
+    def start(cls, monitor, token):
+        rows = cls()
+        rows.thread = threading.Thread(target=rows.follow, args=(monitor, token), name='aeon-homerows')
+        rows.thread.start()
+        return rows
+
+    def wait(self, monitor, least, most):
+        """The helper's own library reading (counts of every film, album ...: 13 s on the CoreELEC box) waits until the
+        rows are in, at least and at most this many seconds. True when Kodi stops."""
+        begun = time.time()
+        while time.time() - begun < least or (self.thread.is_alive() and time.time() - begun < most):
+            if monitor.waitForAbort(0.5):
+                return True
+        return False
+
+
+class StartClock(object):
+    """0.3.149: one line in the log with how long each part of the helper's start-up took"""
+    def __init__(self):
+        self.begun = self.last = time.time()
+        self.parts = []
+
+    def mark(self, name):
+        now = time.time()
+        self.parts.append('%s %.1f' % (name, now - self.last))
+        self.last = now
+
+    def report(self):
+        xbmc.log('[script.aeon.helper] start-up %.1f s: %s' % (time.time() - self.begun, ', '.join(self.parts)), xbmc.LOGINFO)
 
 
 class Cinema(xbmc.Player):
@@ -1539,9 +1597,11 @@ def run():
     # one instance only: a newer start (add-on re-enabled / updated) takes over and this one ends
     token = str(time.time())
     xbmcgui.Window(10000).setProperty('aeon.helper.token', token)
+    clock = StartClock()
+    monitor = Monitor()
+    rows = HomePreload.start(monitor, token)     # 0.3.149: before anything else, the start-up splash waits for the rows
     threading.Thread(target=splash_fanart).start()
     threading.Thread(target=migrate_fanblur).start()
-    monitor = Monitor()
     manifest_check()
     migrate_settings()
     try:                         # Skin settings > Player > Save lyrics next to the song, as CU LRC Lyrics has it
@@ -1570,9 +1630,11 @@ def run():
             sounds.sync()
     except Exception as error:
         xbmc.log('[script.aeon.helper] sounds sync: %s' % error, xbmc.LOGINFO)
-    # the library may still be opening at start-up
-    if monitor.waitForAbort(10):
+    clock.mark('settings')
+    # the library may still be opening at start-up; Home's rows first (0.3.149)
+    if rows.wait(monitor, 10, 45):
         return
+    clock.mark('wait')
     # 0.3.126 (skin 0.56.56): the Fuse menu theme is removed; anyone on it goes back to the standard menus. Fuse's
     # textures load with the skin, so the skin loads again (the start-up splash stays up over it, aeon.splash.keep).
     if xbmc.getSkinDir() == 'skin.aeon.fuse' and xbmc.getInfoLabel('Skin.String(aeon.menutheme)') == 'fused':
@@ -1587,9 +1649,12 @@ def run():
             return
     # the user's per-section fonts, after a skin update put a fresh Font.xml in place
     import fontpick
-    fontpick.sync()
+    if fontpick.sync():                          # the skin loads again: its rows too, so they are looked at again
+        HomePreload.start(monitor, token)
+    clock.mark('fonts')
     publish()
     artist_albums = album_counts(rpc)
+    clock.mark('counts')
     row_counts = {}
     track_cache = {}
     track_shown = {}
@@ -1603,6 +1668,7 @@ def run():
     shown_options = {}
     themes = Themes()
     trailers = Cinema()
+    rate_card = ratecard.RateCard()
     dolby = DolbyVision()
     sidecars = MediaInfoSidecar()
     player_sidecar = PlayerSidecar()
@@ -1618,7 +1684,6 @@ def run():
     pic_show = picshow.PicShow()
     smooth_progress = smoothprog.SmoothProgress()   # Now playing: the fill glides (0.3.84)
     chapter_pictures = chapterwin.ChapterPictures()
-    home_preload = HomePreload()
     start_item = StartItem()
     osd_album = OsdAlbum()
     sk_chapters = skchapters.SkippyChapters()
@@ -1639,6 +1704,8 @@ def run():
         xbmc.log('[script.aeon.helper] custom item nodes: %s' % error, xbmc.LOGINFO)
     refresh_artists(monitor)
     refresh_videos(monitor)
+    clock.mark('the rest')
+    clock.report()
     while not monitor.waitForAbort(POLL):
         if xbmcgui.Window(10000).getProperty('aeon.helper.token') != token:
             return
@@ -1690,6 +1757,10 @@ def run():
             last_aired = time.time()
             refresh_nextaired(monitor, last_played)
         trailers.tick()
+        try:
+            rate_card.tick()
+        except Exception as error:  # noqa: BLE001 - never stop the service for a card
+            xbmc.log('[script.aeon.helper] rating card: %s' % error, xbmc.LOGWARNING)
         dolby.tick()
         sidecars.tick()
         player_sidecar.tick()
@@ -1711,7 +1782,6 @@ def run():
         pic_show.tick()
         smooth_progress.tick()
         chapter_pictures.tick()
-        home_preload.tick()
         start_item.tick()
         osd_album.tick()
         sk_chapters.tick()

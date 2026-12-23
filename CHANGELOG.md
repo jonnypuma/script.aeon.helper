@@ -3,6 +3,14 @@
 The helper is released together with the skin. Each version below names the skin version it came with. The skin's
 `CHANGELOG.md` tells the whole story of each feature. Versions not listed here have no note of their own there.
 
+## 0.3.149
+- Skin 0.59.0: the thread that watches Home's rows load (`HomePreload`) starts with the helper instead of after its
+  start-up work, and tells Home from a window over it by the menu's focused item (the yes/no dialog has a button group
+  with the same id, so rows under it were marked as in).
+- New `ratecard.py`: opens the skin's rating card (window 1181) after a library film or the last episode of a season,
+  and saves the rating with `RunScript(script.aeon.helper,rate,N)`. `rate,ask,movie:ID` opens it for testing.
+- The log says once how long each part of the helper's start-up took.
+
 ## 0.3.148
 - Skin 0.58.11: `RunScript(script.aeon.helper,person,player)` opens the person page from the cast row of the
   information screen during playback (list 9504); the show or film comes from the item playing.

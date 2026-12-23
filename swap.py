@@ -811,6 +811,12 @@ def main(argv):
     elif argv[0] == 'resetcat' and len(argv) >= 2:   # 0.3.137: Skin settings > Reset this category
         import resetcat
         resetcat.run(argv[1])
+    elif argv[0] == 'rate' and len(argv) > 1:      # 0.3.149: the rating card's star N
+        import ratecard
+        if argv[1] == 'ask' and len(argv) > 2:
+            ratecard.ask(argv[2])
+        else:
+            ratecard.save(argv[1])
     elif argv[0] == 'whatsnew':                    # 0.3.138: the What's new card (check / show / full)
         import whatsnew
         whatsnew.run(argv[1] if len(argv) > 1 else 'check')

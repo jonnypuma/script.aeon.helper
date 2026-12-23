@@ -86,8 +86,9 @@ def apply(source=None):
 
 
 def sync():
+    """True when the fonts were written again and the skin loads again"""
     if xbmc.getSkinDir() != SKIN:
-        return
+        return False
     try:
         if apply():
             # 0.3.125 (skin 0.56.55): during the start-up splash the reload must not end it ("splash screen closed
@@ -95,9 +96,14 @@ def sync():
             home = xbmcgui.Window(10000)
             if home.getProperty('aeon.splash'):
                 home.setProperty('aeon.splash.keep', '1')
+                for sec in ('movies', 'tv', 'music'):       # 0.3.149: the rows load again with the skin
+                    home.clearProperty('aeon.pl.%s.in' % sec)
+                home.clearProperty('aeon.pl.done')
             xbmc.executebuiltin('ReloadSkin()')
+            return True
     except Exception as error:
         xbmc.log('script.aeon.helper: fonts: %r' % (error,), xbmc.LOGWARNING)
+    return False
 
 
 class Picker(xbmcgui.WindowXMLDialog):
