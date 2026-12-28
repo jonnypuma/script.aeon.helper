@@ -53,3 +53,14 @@ def test_picture():
     assert r.picture({'tvshow.fanart': 't', 'poster': 'p'}) == 't'
     assert r.picture({'poster': 'p'}) == ''
     assert r.picture(None) == ''
+
+
+def test_cover():
+    assert r.cover({'album.thumb': 'c', 'artist.fanart': 'f', 'artist.thumb': 'a'}) == 'f'
+    assert r.cover({'album.thumb': 'c', 'artist.clearlogo': 'l'}) == 'c'
+    assert r.cover(None) == ''
+
+
+def test_star_at():
+    assert r.star_at(9) == 109 and r.star_at(10) == 110 and r.star_at(1) == 101
+    assert r.star_at(0) == 107 and r.star_at(None) == 107 and r.star_at('x') == 107

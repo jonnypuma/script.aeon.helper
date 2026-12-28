@@ -23,3 +23,13 @@ def remove(history, index):
     if 0 <= index < len(history):
         return history[:index] + history[index + 1:]
     return list(history)
+
+
+def at_least(version, wanted):
+    """Whether a version text ("0.59.1", "0.59.1~beta") is at least the wanted (0, 59, 1). Unreadable = no."""
+    parts = []
+    for part in (version or '').split('~')[0].split('+')[0].split('.')[:3]:
+        if not part.isdigit():
+            return False
+        parts.append(int(part))
+    return bool(parts) and tuple(parts + [0] * (3 - len(parts))) >= tuple(wanted)

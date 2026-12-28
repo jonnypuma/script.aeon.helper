@@ -67,7 +67,7 @@ class Days(object):
             home().setProperty(key, value)
 
     def tick(self):
-        if not xbmc.getCondVisibility('Window.IsActive(tvguide)'):
+        if not xbmc.getCondVisibility('Window.IsActive(tvguide) | Window.IsActive(radioguide)'):
             self.on = False
             return
         today = datetime.date.today()
@@ -81,7 +81,10 @@ class Days(object):
             for n in range(8):
                 d = today + datetime.timedelta(days=n)
                 self.put('aeon.gd.d%d' % (n + 1), short_day(d, today) + ('  [COLOR fg_mark]•[/COLOR]' if d in marked else ''))
-        label = xbmc.getInfoLabel('Container(50).ListItem.StartDate')
+        # the programme in focus: in the guide's grid Container(50).ListItem is the channel, so its date was always today's
+        label = xbmc.getInfoLabel('ListItem.StartDate')
+        if not label and self.props.get('aeon.gd.cur'):     # a dialog over the guide without a programme of its own
+            return self.pill()
         d = parse_kodi_date(label)
         if d is None:                       # long dates ('Friday, 20 November 2026'): the day number picks the chip
             import re
@@ -90,6 +93,9 @@ class Days(object):
         n = (d - today).days if d else -1
         self.put('aeon.gd.cur', str(n + 1) if 0 <= n < 8 else '')
         self.put('aeon.gd.long', long_day(d) if d else '')
+        self.pill()
+
+    def pill(self):
         for key, value in now_pill(xbmc.getInfoLabel('System.Time')).items():
             self.put(key, value)
 

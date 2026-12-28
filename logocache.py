@@ -11,6 +11,7 @@ import xbmc
 import xbmcgui
 import xbmcvfs
 
+import playerfacts
 from resources.lib import logotrim
 
 FOLDER = 'special://profile/addon_data/script.aeon.helper/logos/'
@@ -69,6 +70,8 @@ def tick(state):
     """Called from the service loop: follow the logo of the focused item while a view that needs it is open, and the
     logo of the video playing (the Fused player card's Now playing pill)."""
     tick_player(state)
+    tick_cast(state)
+    tick_subs(state)
     if not xbmc.getCondVisibility(VIEWS):
         return
     source = current()
@@ -98,3 +101,35 @@ def tick_player(state):
     elif source not in _busy:
         _busy.add(source)
         threading.Thread(target=make, args=(source, target)).start()
+
+
+def first_names(text, count=4):
+    """The first names of Kodi's cast (one per line) as one line: 'A, B, C, D'."""
+    names = []
+    for name in (n.strip() for n in text.split('\n')):
+        if name and name not in names:
+            names.append(name)
+    return ', '.join(names[:count])
+
+
+def tick_subs(state):
+    """aeon.osd.subs = the name of the subtitle language showing ("English"); Kodi's own label only has the code ("eng")."""
+    code = xbmc.getInfoLabel('VideoPlayer.SubtitlesLanguage') if xbmc.getCondVisibility('Player.HasVideo') else ''
+    if code != state.get('subcode', ''):
+        state['subcode'] = code
+        xbmcgui.Window(10000).setProperty('aeon.osd.subs', playerfacts.language_name(code))
+
+
+def tick_cast(state):
+    """aeon.osd.cast = the first four names of the cast playing, on one line, with aeon.osd.cast.src = its file (Fusion's
+    player controls, skin 0.59.1). Kodi fills the cast a moment after the start, so it is asked again for a while."""
+    path = xbmc.getInfoLabel('Player.FilenameAndPath') if xbmc.getCondVisibility('Player.HasVideo') else ''
+    if path != state.get('castfile'):
+        state['castfile'], state['casttries'] = path, 20 if path else 0
+    if not state.get('casttries'):
+        return
+    state['casttries'] -= 1
+    names = first_names(xbmc.getInfoLabel('VideoPlayer.Cast'))
+    if names:
+        state['casttries'] = 0
+        publish(path, names, 'aeon.osd.cast')

@@ -42,6 +42,13 @@ def save(history):
     os.replace(p + '.tmp', p)
 
 
+def own_keys():
+    """The Search window types into Window(Home).Property(aeon.q): Fused Glass since 0.3.73, every look since skin 0.59.1."""
+    if xbmc.getCondVisibility('Skin.HasSetting(aeon.fglass)'):
+        return True
+    return searches.at_least(xbmc.getInfoLabel('System.AddonVersion(skin.aeon.fuse)'), (0, 59, 1))
+
+
 def publish(history):
     home = xbmcgui.Window(10000)
     for i in range(searches.LIMIT):
@@ -50,12 +57,12 @@ def publish(history):
 
 
 def tick(state):
-    """Called from the service loop: publish once at start, then record queries done in the Search window. Fused Glass
-    (0.3.73): the window types into Window(Home).Property(aeon.q); the last query is recorded when the window closes."""
+    """Called from the service loop: publish once at start, then record queries done in the Search window. With the page's
+    own keys (own_keys): the window types into Window(Home).Property(aeon.q); the last query is recorded when the window closes."""
     if 'search' not in state:
         state['search'] = ''
         publish(load())
-    if xbmc.getCondVisibility('Skin.HasSetting(aeon.fglass)'):
+    if own_keys():
         if xbmc.getCondVisibility('Window.IsActive(1150)'):
             state['fused'] = searches.clean(xbmcgui.Window(10000).getProperty('aeon.q'))
         elif state.get('fused'):
@@ -100,8 +107,8 @@ def run(arg):
         query = history[int(arg) - 1]
     except (ValueError, IndexError):
         return
-    if xbmc.getCondVisibility('Skin.HasSetting(aeon.fglass)'):
-        # Fused Glass: the window reads its query from aeon.q; aeon.q.keep stops it clearing the query on open
+    if own_keys():
+        # the window reads its query from aeon.q; aeon.q.keep stops it clearing the query on open
         home = xbmcgui.Window(10000)
         home.setProperty('aeon.q', query)
         home.setProperty('aeon.q.keep', '1')

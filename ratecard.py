@@ -9,6 +9,8 @@ meant for the window underneath never lands on it, and gives up after 20 seconds
 Off: Skin settings > Player > Rating card at the end (aeon.ratecard.off).
 
 RunScript(script.aeon.helper,rate,N): the card's star N, saved to the title in Window(Home) aeon.rate.type / .dbid.
+RunScript(script.aeon.helper,rate,song) (0.3.150, skin 0.59.1): the card for the song playing, from the music controls;
+a song that has a rating opens on it.
 Test only: Window(Home) aeon.rate.test = "movie:123" stands in for the library item of whatever plays next."""
 import datetime
 import json
@@ -26,6 +28,9 @@ READY = ('!Player.HasVideo + !Window.IsVisible(fullscreenvideo) + !System.HasAct
          '!Window.IsVisible(busydialog) + !Window.IsVisible(busydialognocancel) + !System.ScreenSaverActive + '
          'String.IsEmpty(Window(Home).Property(aeon.sleepafter)) + String.IsEmpty(Window(Home).Property(aeon.splash)) + '
          'System.IdleTime(2)')
+
+SAVE = {'movie': ('VideoLibrary.SetMovieDetails', 'movieid'), 'season': ('VideoLibrary.SetSeasonDetails', 'seasonid'),
+        'song': ('AudioLibrary.SetSongDetails', 'songid')}
 
 
 def _rpc(method, params):
@@ -78,6 +83,20 @@ def season(episodeid):
             'sub': name, 'thumb': ratecard.picture(got.get('art'))}
 
 
+def song():
+    """the card for the library song that plays now"""
+    dbid = xbmc.getInfoLabel('MusicPlayer.DBID')
+    if not dbid.isdigit() or int(dbid) < 1:
+        return _log('the song playing is not in the library')
+    got = _rpc('AudioLibrary.GetSongDetails', {'songid': int(dbid), 'properties': [
+        'title', 'displayartist', 'album', 'userrating', 'art']}).get('songdetails')
+    if not got:
+        return
+    xbmcgui.Window(10000).setProperty('aeon.rate.at', str(ratecard.star_at(got.get('userrating'))))
+    show({'type': 'song', 'dbid': int(dbid), 'title': got.get('title') or got.get('label') or '',
+          'sub': '  ·  '.join(x for x in (got.get('displayartist'), got.get('album')) if x), 'thumb': ratecard.cover(got.get('art'))})
+
+
 def show(card):
     home = xbmcgui.Window(10000)
     for key in ('type', 'dbid', 'title', 'sub', 'thumb'):
@@ -107,11 +126,14 @@ def save(value):
         value, dbid = int(value), int(dbid)
     except ValueError:
         return
-    if not 1 <= value <= 10 or kind not in ('movie', 'season'):
+    if not 1 <= value <= 10 or kind not in SAVE:
         return
-    method, key = {'movie': ('VideoLibrary.SetMovieDetails', 'movieid'), 'season': ('VideoLibrary.SetSeasonDetails', 'seasonid')}[kind]
+    method, key = SAVE[kind]
     if _rpc(method, {key: dbid, 'userrating': value}) == 'OK':
         _log('%s %d rated %d' % (kind, dbid, value))
+        if kind == 'song':               # Kodi keeps the old rating of a playing song until it plays again
+            home.setProperty('aeon.song.mine', str(value))
+            home.setProperty('aeon.song.mineid', str(dbid))
     else:
         home.clearProperty('aeon.rate.saved')           # the card must not say Saved when it was not
 

@@ -7,6 +7,10 @@ plugin://script.aeon.helper/?info=online&list=<name>&type=movie|tv[&year=<y>&que
     (property aeon.owned = 1; it plays or opens like anywhere else), the others carry aeon.missing = 1 and cannot be
     played - the skin shows them dimmed. query goes last because a title may contain an ampersand.
 
+plugin://script.aeon.helper/?info=reviews&type=movie|tv[&year=<y>]&query=<title>
+    TMDb's reviews of a title (from TMDb Helper) for the information page: the reviewer's name as the label, the review
+    as the plot, both without the Markdown, HTML and colour codes they come with (resources/lib/reviews.py).
+
 plugin://script.aeon.helper/?info=favourites&kind=all|video|music|addons
     Kodi's favourites of one group, for Home > Favourites (skin 0.32.0): a favourite that points at a library show, film,
     set, album or artist carries that item's artwork and plot; property aeon.favwhat names what it is. OK runs
@@ -349,6 +353,23 @@ def online_list(name, kind, query, year, bare=False):
         dbid = matching.find(entry, by_tmdb, by_title)
         made = (library_movie(dbid) if kind == 'movie' else library_show(dbid)) if dbid else None
         items.append(made or online_missing(entry, media, bare))
+    return items
+
+
+def review_list(kind, query, year):
+    """TMDb's reviews of a title (from TMDb Helper) as plain text, the reviewer's name without its colour (0.3.150)."""
+    from resources.lib import reviews
+    source = reviews.build_path(kind, query, year)
+    if not source or not xbmc.getCondVisibility('System.AddonIsEnabled(plugin.video.themoviedb.helper)'):
+        return []
+    answer = rpc('Files.GetDirectory', {'directory': source, 'media': 'video', 'properties': ['title', 'plot']})
+    items = []
+    for name, text in reviews.rows(answer.get('files')):
+        item = xbmcgui.ListItem(label=name, offscreen=True)
+        tag = item.getVideoInfoTag()
+        tag.setTitle(name)
+        tag.setPlot(text)
+        items.append((NOOP, item, False))
     return items
 
 
@@ -1346,6 +1367,12 @@ def main():
     if info == 'online':
         items = online_list(params.get('list'), params.get('type'), params.get('query', ''), params.get('year', ''), bare=params.get('bare') == '1')
         xbmcplugin.setContent(handle, 'movies' if params.get('type') == 'movie' else 'tvshows')
+        xbmcplugin.addDirectoryItems(handle, items, len(items))
+        xbmcplugin.endOfDirectory(handle, succeeded=True, cacheToDisc=False)
+        return
+    if info == 'reviews':
+        items = review_list(params.get('type'), params.get('query', ''), params.get('year', ''))
+        xbmcplugin.setContent(handle, 'videos')
         xbmcplugin.addDirectoryItems(handle, items, len(items))
         xbmcplugin.endOfDirectory(handle, succeeded=True, cacheToDisc=False)
         return

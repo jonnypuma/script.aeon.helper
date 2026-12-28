@@ -815,6 +815,8 @@ def main(argv):
         import ratecard
         if argv[1] == 'ask' and len(argv) > 2:
             ratecard.ask(argv[2])
+        elif argv[1] == 'song':                    # 0.3.150: the song playing, from the music controls
+            ratecard.song()
         else:
             ratecard.save(argv[1])
     elif argv[0] == 'whatsnew':                    # 0.3.138: the What's new card (check / show / full)

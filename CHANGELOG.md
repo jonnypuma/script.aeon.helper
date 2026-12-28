@@ -3,6 +3,22 @@
 The helper is released together with the skin. Each version below names the skin version it came with. The skin's
 `CHANGELOG.md` tells the whole story of each feature. Versions not listed here have no note of their own there.
 
+## 0.3.150
+- Skin 0.59.1: `?info=reviews&type=movie|tv[&year=<y>]&query=<title>` lists TMDb's reviews of a title (from TMDb Helper)
+  with the reviewer's name without TMDb Helper's red "not aired yet" colour and the text without Markdown, HTML and link
+  codes (`resources/lib/reviews.py`). Marks inside a word (`f**k`, `some_name`) stay.
+- The recommended and similar lists work for titles with an ampersand (Thelma & Louise); the title is now sent encoded.
+- `rate,song`: the rating card for the song playing, opened from the music controls on the rating it has. The rating given
+  is kept in `Window(Home).Property(aeon.song.mine)` with the song's id, as Kodi keeps showing the old one until the song
+  plays again.
+- The guide's day row marks the day of the programme in focus. It read the channel instead, whose date is always today's, so
+  "Today" stayed marked on every day.
+- For Fusion's player controls: `Window(Home).Property(aeon.osd.cast)` has the first names of the cast of what is playing
+  (with the file they belong to in `aeon.osd.cast.src`), and `aeon.osd.subs` the language of the subtitles in words
+  ("English"; Kodi gives skins only "eng").
+- The guide's days (`aeon.gd.d1` to `d8`) are also filled for Aeon's and Aeon Glass's TV guide, and the search history is
+  also read for their search page.
+
 ## 0.3.149
 - Skin 0.59.0: the thread that watches Home's rows load (`HomePreload`) starts with the helper instead of after its
   start-up work, and tells Home from a window over it by the menu's focused item (the yes/no dialog has a button group

@@ -5,6 +5,11 @@ A title is in the library when the TMDb id is the same, or - for entries without
 import re
 import unicodedata
 
+try:
+    from urllib.parse import quote
+except ImportError:                      # pragma: no cover
+    from urllib import quote
+
 LISTS = ('trending_day', 'trending_week', 'popular', 'top_rated', 'now_playing', 'upcoming', 'on_the_air', 'airing_today',
          'recommendations', 'similar')
 
@@ -90,7 +95,7 @@ def build_path(info, tmdb_type, query='', year='', origin=''):
     if info in ('recommendations', 'similar'):
         if not query:
             return None
-        path += '&query=%s' % query
+        path += '&query=%s' % quote(query, safe='')      # 0.3.150: a bare & cut the title (Thelma & Louise: no rows)
         if year:
             path += '&year=%s' % year
     return path

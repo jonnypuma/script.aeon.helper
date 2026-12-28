@@ -33,6 +33,11 @@ class TestSearches(unittest.TestCase):
         self.assertEqual(searches.remove(['a', 'b', 'c'], 1), ['a', 'c'])
         self.assertEqual(searches.remove(['a'], 5), ['a'])
 
+    def test_at_least(self):
+        for version, answer in (('0.59.1', True), ('0.60', True), ('1.0.0', True), ('0.59.1~beta1', True), ('0.59.0', False),
+                                ('0.6.99', False), ('', False), (None, False), ('x.y', False)):
+            self.assertEqual(searches.at_least(version, (0, 59, 1)), answer, version)
+
 
 if __name__ == '__main__':
     unittest.main()

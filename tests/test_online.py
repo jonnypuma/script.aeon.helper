@@ -43,7 +43,8 @@ class Online(unittest.TestCase):
 
     def test_build_path(self):
         self.assertEqual(build_path('upcoming', 'movie'), 'plugin://plugin.video.themoviedb.helper/?info=upcoming&tmdb_type=movie')
-        self.assertEqual(build_path('similar', 'tv', 'Breaking Bad'), 'plugin://plugin.video.themoviedb.helper/?info=similar&tmdb_type=tv&query=Breaking Bad')
+        self.assertEqual(build_path('similar', 'tv', 'Breaking Bad'), 'plugin://plugin.video.themoviedb.helper/?info=similar&tmdb_type=tv&query=Breaking%20Bad')
+        self.assertTrue(build_path('similar', 'movie', 'Thelma & Louise', '1991').endswith('&query=Thelma%20%26%20Louise&year=1991'))
         self.assertEqual(build_path('recommendations', 'movie', 'Alien', '1979'), 'plugin://plugin.video.themoviedb.helper/?info=recommendations&tmdb_type=movie&query=Alien&year=1979')
         self.assertIsNone(build_path('similar', 'movie'))
         self.assertIsNone(build_path('play', 'movie'))

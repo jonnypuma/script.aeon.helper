@@ -55,3 +55,20 @@ def picture(art):
         if (art or {}).get(name):
             return art[name]
     return ''
+
+
+def cover(art):
+    """a song's picture on the card: the artist's wide one, else the album's cover"""
+    for name in ('fanart', 'artist.fanart', 'albumartist.fanart', 'thumb', 'album.thumb', 'artist.thumb'):
+        if (art or {}).get(name):
+            return art[name]
+    return ''
+
+
+def star_at(rating):
+    """the card's star (button 101-110) a title opens on: its own rating, else the seventh"""
+    try:
+        n = int(rating or 0)
+    except (TypeError, ValueError):
+        n = 0
+    return 100 + (n if 1 <= n <= 10 else 7)
