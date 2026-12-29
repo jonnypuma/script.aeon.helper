@@ -130,8 +130,17 @@ def equivalents(*texts, **kw):
     return out
 
 
+# a setting whose default differs per look: (condition of the look, its default there, its default in the others). The empty
+# string is the default in both. Spinning disc art: on in Fusion, off elsewhere (skin 0.59.3).
+BY_LOOK = {'aeon.osd.discart': ('$EXP[FGS]', 'both', 'off')}
+
+
 def changed(name, strings, equiv=None):
     """the condition: name is off its default"""
+    if name in BY_LOOK:
+        look, here, else_ = BY_LOOK[name]
+        s = 'Skin.String(%s)' % name
+        return '[!String.IsEmpty({0}) + [[{1} + !String.IsEqual({0},{2})] | [!{1} + !String.IsEqual({0},{3})]]]'.format(s, look, here, else_)
     if name not in strings:
         return 'Skin.HasSetting(%s)' % name
     c = '!String.IsEmpty(Skin.String(%s))' % name

@@ -257,8 +257,21 @@ def _size(n):
     return '%.1f GB' % gb if gb >= 1 else '%d MB' % round(n / 1e6)
 
 
+# a codec as Kodi and the .nfo files spell it (Curator's sidecar can hold one) -> the name the skin uses for it
+_CODEC_NAMES = {'truehd_atmos': 'TrueHD Atmos', 'truehd atmos': 'TrueHD Atmos', 'truehd/atmos': 'TrueHD Atmos', 'truehd': 'TrueHD',
+                'eac3_ddp_atmos': 'DD+ Atmos', 'eac3 atmos': 'DD+ Atmos', 'eac3': 'DD+', 'e-ac-3': 'DD+', 'ac3': 'DD', 'ac-3': 'DD',
+                'dtshd_ma_x': 'DTS:X', 'dtshd_ma_x_imax': 'DTS:X', 'dts-x': 'DTS:X', 'dts_x': 'DTS:X', 'dtshd_ma': 'DTS-HD MA',
+                'dts-hd ma': 'DTS-HD MA', 'dtshd_hra': 'DTS-HD HRA', 'dts-hd hra': 'DTS-HD HRA', 'dts': 'DTS', 'dca': 'DTS',
+                'dts_es': 'DTS-ES', 'dts-es': 'DTS-ES', 'dts_express': 'DTS Express', 'dts express': 'DTS Express', 'dts_96_24': 'DTS 96/24',
+                'aac': 'AAC', 'flac': 'FLAC', 'pcm': 'PCM', 'opus': 'Opus', 'mp3': 'MP3'}
+
+
+def codec_name(codec):
+    return _CODEC_NAMES.get((codec or '').strip().lower(), codec or '')
+
+
 def _audio_line(a, language):
-    parts = [x for x in (a['codec'], a['channels']) if x]
+    parts = [x for x in (codec_name(a['codec']), a['channels']) if x]
     s = ' '.join(parts)
     lang = language(a['lang']) if a.get('lang') else ''
     if lang:

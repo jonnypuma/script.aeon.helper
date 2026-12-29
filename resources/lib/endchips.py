@@ -11,8 +11,8 @@ String.Contains(Window(Home).Property(aeon.tail.<...>),ListItem.FileNameAndPath)
 (Kodi 22 resolves a plain infolabel as String.Contains' second parameter per row; $INFO inside a property name or
 around text does not work, tested on the box 2026-12-09).
 
-The values are the ones Kodi itself gives a row (CStreamDetails: best video = biggest picture, best audio = most
-channels then codec priority; resolution and aspect brackets as in StreamDetails.cpp)."""
+The values are the ones Kodi itself gives a row (CStreamDetails: best video = biggest picture, best audio =
+_quality below; resolution and aspect brackets as in StreamDetails.cpp)."""
 
 FIELDS = ('VideoResolution', 'HdrType', 'AudioCodec', 'AudioChannels', 'VideoAspect')
 ROWS = 100              # the list's last rows read at once (Up from the first item shows the last ~12)
@@ -55,22 +55,32 @@ def aspect(value):
     return '2.76'
 
 
+# StreamUtils::GetCodecPriority of Kodi 22 RC2; a name that is not here counts 0 there too ("truehd/atmos", "dts-hd ma")
+_PRIORITY = dict((name, n) for n, names in (
+    (13, 'truehd_atmos dtshd_ma_x_imax dtshd_ma_x'), (12, 'truehd dtshd_ma mlp'), (11, 'flac alac ape wavpack pcm_bluray'),
+    (10, 'dtshd_hra'), (9, 'dtshd'), (8, 'eac3_ddp_atmos'), (7, 'pcm_dvd pcm'), (6, 'ac4 dts_es dts_96_24'), (5, 'eac3 opus'), (4, 'dts'),
+    (3, 'aac_lc aac_latm aac aac_ltp aac_ssr vorbis wmapro'), (2, 'ac3 he_aac he_aac_v2'),
+    (1, 'mp3 mp2 mp1 wmav2 dts_express pcm_s8 pcm_u8 pcm_alaw pcm_mulaw')) for name in names.split())
+
+
 def codec_priority(codec):
     """StreamUtils::GetCodecPriority"""
     c = (codec or '').lower()
-    if c in ('flac', 'wav', 'pcm', 'mlp', 'truehd', 'dtshd_ma', 'dtshd_hra'):
-        return 7
-    if c == 'eac3':
-        return 6
-    if c == 'dts':
-        return 5
-    if c == 'ac3':
-        return 4
-    if c == 'aac':
-        return 3
-    if c == 'mp3':
-        return 2
-    return 1
+    if c in _PRIORITY:
+        return _PRIORITY[c]
+    if c.startswith('pcm_'):
+        if c[4:7] in ('s24', 'u24', 's32', 'u32', 's64', 'u64', 'f24', 'f32', 'f64'):
+            return 11
+        if c[4:7] in ('s16', 'u16', 'f16'):
+            return 7
+    return 0
+
+
+def _quality(a):
+    """StreamUtils::CompareAudioQuality as a sort key: more than two channels first; among those the codec, then the
+    channels; at or below stereo the channels, then the codec"""
+    p, ch = codec_priority(a.get('codec')), max(0, int(a.get('channels') or 0))
+    return (1, p, ch) if ch > 2 else (0, ch, p)
 
 
 def best_video(videos):
@@ -83,19 +93,11 @@ def best_video(videos):
 
 
 def best_audio(audios):
+    """the track Kodi 22 RC2 shows for a file (2026-12-29: the same as Kodi for the 18 films on the box that were in doubt;
+    up to 0.3.150 channels came before the codec and the Atmos / DTS:X names were unknown)"""
     best = None
     for a in audios or []:
-        if '/' in (a.get('codec') or ''):
-            continue                 # Kodi 22 passes over "truehd/atmos" (3 films of 1,223 on the box)
-        if best is None:
-            best = a
-            continue
-        # channels first, then codec priority (CStreamDetailAudio::IsWorseThan; checked on 1,223 films in Kodi 22)
-        bc, ac = int(best.get('channels') or 0), int(a.get('channels') or 0)
-        if bc != ac:
-            if bc < ac:
-                best = a
-        elif codec_priority(a.get('codec')) > codec_priority(best.get('codec')):
+        if best is None or _quality(best) < _quality(a):    # a tie keeps the first
             best = a
     return best or {}
 

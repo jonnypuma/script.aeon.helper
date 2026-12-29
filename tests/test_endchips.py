@@ -35,7 +35,23 @@ class TestEndChips(unittest.TestCase):
         self.assertEqual(endchips.aspect(1.778), '1.78')
         self.assertEqual(endchips.aspect(0), '')
 
-    def test_best_audio_most_channels_then_codec(self):
+    def test_best_audio_as_kodi_22_rc2(self):
+        # each pair as Kodi showed it on the box, 2026-12-29
+        for tracks, want in ((('dtshd_ma', 8), ('truehd_atmos', 8)), 1), ((('eac3', 8), ('dtshd_ma_x', 8)), 1), \
+                ((('ac3', 6), ('eac3_ddp_atmos', 6)), 1), ((('eac3', 6), ('eac3_ddp_atmos', 6)), 1), ((('ac3', 6), ('aac', 6)), 1), \
+                ((('ac3', 2), ('aac', 2)), 1), ((('dts', 8), ('eac3', 6)), 1), ((('truehd/atmos', 8), ('ac3', 6)), 1), \
+                ((('truehd/atmos', 8),), 0):
+            got = endchips.best_audio([{'codec': c, 'channels': n} for c, n in tracks])
+            self.assertEqual((got['codec'], got['channels']), tracks[want], tracks)
+
+    def test_codec_priority(self):
+        p = endchips.codec_priority
+        self.assertGreater(p('TrueHD_Atmos'), p('truehd'))
+        self.assertGreater(p('dtshd_ma'), p('eac3_ddp_atmos'))
+        self.assertGreater(p('eac3_ddp_atmos'), p('eac3'))
+        self.assertEqual((p('pcm_s24le'), p('pcm_s16le'), p('pcm_u8'), p('truehd atmos'), p(None)), (11, 7, 1, 0, 0))
+
+    def test_best_audio_surround_before_stereo(self):
         self.assertEqual(endchips.best_audio([{'channels': 6, 'codec': 'ac3'}, {'channels': 2, 'codec': 'pcm'}])['codec'], 'ac3')
         self.assertEqual(endchips.best_audio([{'channels': 6, 'codec': 'ac3'}, {'channels': 6, 'codec': 'dtshd_ma'}])['codec'],
                          'dtshd_ma')

@@ -182,6 +182,15 @@ class ContainerNameTest(unittest.TestCase):
         self.assertEqual(mi.container_name('Something'), 'SOMETHING')
         self.assertEqual(mi.container_name(''), '')
 
+
+class TestCodecNames(unittest.TestCase):
+    def test_kodi_names_become_the_skins_names(self):
+        for c, want in (('eac3_ddp_atmos', 'DD+ Atmos'), ('truehd_atmos', 'TrueHD Atmos'), ('dtshd_ma_x', 'DTS:X'), ('ac3', 'DD'),
+                        ('dts_es', 'DTS-ES'), ('dts_express', 'DTS Express'),
+                        ('DTS-HD MA', 'DTS-HD MA'), ('EAC3 Atmos', 'DD+ Atmos'), ('something new', 'something new'), ('', '')):
+            self.assertEqual(mi.codec_name(c), want)
+
+
 if __name__ == '__main__':
     unittest.main()
 

@@ -3,6 +3,16 @@
 The helper is released together with the skin. Each version below names the skin version it came with. The skin's
 `CHANGELOG.md` tells the whole story of each feature. Versions not listed here have no note of their own there.
 
+## 0.3.151
+- The sound chip on the last rows of a long list (0.3.144) shows the track Kodi 22 shows. Kodi 22 RC2 compares the codec
+  before the number of channels and ranks the names `truehd_atmos`, `eac3_ddp_atmos` and `dtshd_ma_x`; the helper knew
+  neither, so a film with a TrueHD Atmos and a DTS-HD MA track got the wrong chip until Kodi had filled the row.
+- Information page: the sound line taken from a sidecar file writes a codec by its name (DD+ Atmos, TrueHD Atmos, DTS:X, DD)
+  when the file holds Kodi's spelling (`eac3_ddp_atmos`, `ac3`). DTS-ES, DTS Express and DTS 96/24 have names here and in the
+  player's list of sound tracks.
+- Skin settings: a setting can have another default per style (`BY_LOOK` in `settingsreset.py`). Spinning disc art is on in
+  Fusion and off in the other styles while nothing is chosen; the dot for changed settings and Reset this category follow that.
+
 ## 0.3.150
 - Skin 0.59.1: `?info=reviews&type=movie|tv[&year=<y>]&query=<title>` lists TMDb's reviews of a title (from TMDb Helper)
   with the reviewer's name without TMDb Helper's red "not aired yet" colour and the text without Markdown, HTML and link

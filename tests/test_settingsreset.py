@@ -44,6 +44,15 @@ class Map(unittest.TestCase):
         two = sr.condition(['aeon.vbg', 'aeon.kiosk'], strings, equiv)
         self.assertTrue(two.startswith('[!String.IsEmpty') and two.endswith('| Skin.HasSetting(aeon.kiosk)'))
 
+    def test_default_per_look(self):
+        # Spinning disc art: on in Fusion while nothing is chosen, off in the other looks; the row and the player agree
+        strings = sr.kinds(*self.texts)
+        self.assertIn('aeon.osd.discart', strings)
+        c = sr.condition(['aeon.osd.discart'], strings, {})
+        self.assertIn('[$EXP[FGS] + !String.IsEqual(Skin.String(aeon.osd.discart),both)]', c)
+        self.assertIn('[!$EXP[FGS] + !String.IsEqual(Skin.String(aeon.osd.discart),off)]', c)
+        self.assertTrue(any('[String.IsEmpty(Skin.String(aeon.osd.discart)) + $EXP[FGS]]' in t for t in self.texts))
+
     def test_reset(self):
         self.assertEqual(sr.to_reset(['aeon.cinema.country', 'aeon.kiosk']),
                          ['aeon.cinema.country', 'aeon.cinema.countryname', 'aeon.kiosk'])

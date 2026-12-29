@@ -234,7 +234,7 @@ def audiostreams():
         c = (a.get('codec') or '').lower()
         codec = {'truehd': 'TrueHD', 'truehd_atmos': 'TrueHD Atmos', 'eac3': 'DD+', 'eac3_ddp_atmos': 'DD+ Atmos', 'ac3': 'DD',
                  'dtshd_ma': 'DTS-HD MA', 'dtshd_ma_x': 'DTS:X', 'dtshd_ma_x_imax': 'DTS:X IMAX', 'dtshd_hra': 'DTS-HD HRA',
-                 'dca': 'DTS', 'dts': 'DTS', 'dtshd': 'DTS-HD', 'dtshd_hr': 'DTS-HD HRA', 'opus': 'Opus',
+                 'dca': 'DTS', 'dts': 'DTS', 'dts_es': 'DTS-ES', 'dts_express': 'DTS Express', 'dts_96_24': 'DTS 96/24', 'dtshd': 'DTS-HD', 'dtshd_hr': 'DTS-HD HRA', 'opus': 'Opus',
                  'flac': 'FLAC', 'aac': 'AAC', 'mp3': 'MP3', 'mp2': 'MP2', 'vorbis': 'Vorbis', 'pcm_s16le': 'PCM', 'pcm_s24le': 'PCM', 'lpcm': 'PCM'
                  }.get(c, c.replace('_', ' ').upper())
         detail = '  ·  '.join(x for x in (codec, chans.get(a.get('channels'), str(a.get('channels') or '')), a.get('name') or '') if x)
