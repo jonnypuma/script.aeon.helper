@@ -82,9 +82,21 @@ def publish_show(dbtype, dbid):
     home.setProperty('aeon.show.next', nxt)
 
 
+def folder(path):
+    """The folder of a video file with its separator, as the library keeps it ('' for none; a stack: of its first part)."""
+    if path.startswith('stack://'):
+        path = path[8:].split(' , ')[0]
+    cut = max(path.rfind('/'), path.rfind('\\'))
+    return path[:cut + 1]
+
+
 def library_items(kind, query, limit=30):
     """Library shows / films whose title (kind all, tvshow, movie) or cast (kind people) holds the query, as
-    (path, ListItem, isfolder) for a plugin directory: shows first, then films."""
+    (path, ListItem, isfolder) for a plugin directory: shows first, then films.
+
+    0.3.152: the tag has the title, the file and its folder as the library's own items have. Kodi opens the information
+    page with the title's full library entry when it finds the scraper of the tag's folder; a tag with neither title, file
+    nor folder is empty for Kodi (CVideoInfoTag::IsEmpty) and OK / Information did nothing, without a word in the log."""
     query = (query or '').strip()
     if not query:
         return []
@@ -92,7 +104,7 @@ def library_items(kind, query, limit=30):
     rule = {'field': field, 'operator': 'contains', 'value': query}
     items = []
     if kind in ('all', 'tvshow', 'people'):
-        shows = rpc('VideoLibrary.GetTVShows', {'filter': rule, 'properties': ['title', 'art', 'year', 'plot', 'studio', 'genre'],
+        shows = rpc('VideoLibrary.GetTVShows', {'filter': rule, 'properties': ['title', 'art', 'year', 'plot', 'studio', 'genre', 'file'],
                                                 'sort': {'method': 'sorttitle'}, 'limits': {'end': limit}}).get('tvshows') or []
         for show in shows:
             item = xbmcgui.ListItem(show.get('title') or show.get('label') or '', xbmc.getLocalizedString(20364), offscreen=True)
@@ -100,6 +112,8 @@ def library_items(kind, query, limit=30):
             tag = item.getVideoInfoTag()
             tag.setDbId(show['tvshowid'])
             tag.setMediaType('tvshow')
+            tag.setTitle(show.get('title') or show.get('label') or '')
+            tag.setPath(show.get('file') or '')
             tag.setYear(int(show.get('year') or 0))
             tag.setPlot(show.get('plot') or '')
             items.append(('videodb://tvshows/titles/%d/' % show['tvshowid'], item, True))
@@ -112,6 +126,10 @@ def library_items(kind, query, limit=30):
             tag = item.getVideoInfoTag()
             tag.setDbId(film['movieid'])
             tag.setMediaType('movie')
+            tag.setTitle(film.get('title') or film.get('label') or '')
+            if film.get('file'):
+                tag.setFilenameAndPath(film['file'])
+                tag.setPath(folder(film['file']))
             tag.setYear(int(film.get('year') or 0))
             tag.setPlot(film.get('plot') or '')
             resume = film.get('resume') or {}

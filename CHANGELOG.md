@@ -3,6 +3,12 @@
 The helper is released together with the skin. Each version below names the skin version it came with. The skin's
 `CHANGELOG.md` tells the whole story of each feature. Versions not listed here have no note of their own there.
 
+## 0.3.152
+- Home > Search, Last search row, and the people search: OK and Information on a film work again (the user: "when i click on
+  that movie, nothing happens"). The items (`?info=searchlib`) had the library id but no title, file or folder in their video
+  details; Kodi calls such an item empty and leaves the information page closed, without a word in the log. They now carry all
+  three, as the library's own items do, so the page opens with the film's full library entry.
+
 ## 0.3.151
 - The sound chip on the last rows of a long list (0.3.144) shows the track Kodi 22 shows. Kodi 22 RC2 compares the codec
   before the number of channels and ranks the names `truehd_atmos`, `eac3_ddp_atmos` and `dtshd_ma_x`; the helper knew
